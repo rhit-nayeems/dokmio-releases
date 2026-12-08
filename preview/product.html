@@ -1569,12 +1569,24 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 /* compact: about 10% narrower and smaller than before, every element kept */
 :root{
   --max:880px;
-  --sec:clamp(40px,4vw,56px);
+  --sec:clamp(36px,3.4vw,48px);
   --fs-h1:clamp(36px,3.3vw + 20px,66px);
   --fs-h2:clamp(28px,1.6vw + 19px,40px);
 }
 .ho-t .h2,.beta-t .h2,.pl-t .h2,.chp-t .h2{font-size:var(--fs-h2)}
 .pb-n{font-size:clamp(32px,1.6vw + 20px,44px)}
+/* text and picture share the row without a dead column between them */
+@media (min-width:1024px){
+  .pl-v,.chp-v{grid-column:6/span 7;padding-left:24px}
+  .pl.flip .pl-v,.chp.flip .chp-v{grid-column:1/span 7;padding-left:0;padding-right:24px}
+}
+.pb-c{padding:clamp(20px,2vw,26px);gap:10px}
+.pb-x .pb-t{font-size:15.5px}
+.cv{grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr)}
+.cv-c{padding:16px 18px 18px}
+.cv-l li{font-size:14.5px}
+.sset-l li{min-height:44px}
+.sset-h{height:42px}
 </style>
 <link rel="stylesheet" href="look.css">
 </head>
