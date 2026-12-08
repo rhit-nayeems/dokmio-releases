@@ -1130,12 +1130,13 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 .pl-l li{grid-template-columns:minmax(0,1fr);row-gap:2px}
 @media (min-width:900px){
   /* The Dokmio column carries the longest answers: give it the room, so rows stay two lines. */
-  .cmp5 .cr{grid-template-columns:minmax(0,1.05fr) repeat(4,minmax(0,.95fr)) minmax(0,1.5fr)}
+  .cmp5 .cr{grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,.9fr)) minmax(0,1.8fr)}
   /* Coming soon tiles share the four-column grid of the cards above them. */
   .ig-l.ig-3{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* The early-access panel follows the walkthrough panel at one section gap, not two. */
 #next+#beta.sec{padding-top:0}
+#next+#beta .wrap>.beta{padding:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px)}
 /* Receipt rows: label and value sit on one line even when the value starts with an icon. */
 .rcpt-row{align-items:center}
 </style>
