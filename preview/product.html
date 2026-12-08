@@ -1540,6 +1540,18 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 @media (min-width:768px){.two:has(.ww-code){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
 .pr-t td{vertical-align:top}
 .flp{vertical-align:top}
+/* Without the pinned story (reduced motion, short or narrow screens) the receipt and the main log
+   stack in the step's column instead of squeezing the log to a sliver beside it. */
+.wk-step .fin{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.wk-step .fin .rcpt{max-width:none}
+/* A labelled point puts its label on its own line, so every description starts at the same edge. */
+.facts li:has(>b){display:grid;grid-template-columns:5px minmax(0,1fr);column-gap:12px;row-gap:1px}
+.facts li:has(>b)::before{grid-row:1}
+.facts li:has(>b)>b,.facts li:has(>b)>span{grid-column:2}
+/* Receipt rows: label and value sit on one line even when the value starts with an icon. */
+.rcpt-row{align-items:center}
+/* The phone pairing figure fills its column like the other figures. */
+.pf{width:100%}
 </style>
 <link rel="stylesheet" href="look.css">
 </head>
