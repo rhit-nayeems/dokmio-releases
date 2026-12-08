@@ -1545,13 +1545,18 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 .wk-step .fin{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .wk-step .fin .rcpt{max-width:none}
 /* A labelled point puts its label on its own line, so every description starts at the same edge. */
-.facts li:has(>b){display:grid;grid-template-columns:5px minmax(0,1fr);column-gap:12px;row-gap:1px}
-.facts li:has(>b)::before{grid-row:1}
-.facts li:has(>b)>b,.facts li:has(>b)>span{grid-column:2}
+/* labelled points read like Home's: a mono label on its own line, the point under it */
+.facts li:has(>b){display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;font-size:14.5px;color:var(--muted)}
+.facts li:has(>b)::before{display:none}
+.facts li:has(>b)>b{font:500 12px/1.9 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
 /* Receipt rows: label and value sit on one line even when the value starts with an icon. */
 .rcpt-row{align-items:center}
 /* The phone pairing figure fills its column like the other figures. */
 .pf{width:100%}
+/* the big count lost its size to the caption rule beside it */
+.big7 .n7{font:inherit;letter-spacing:inherit;color:var(--w-ink)}
+/* code lines run to the card edge: keep the card's rounded corners */
+.app>.ww-codes:last-child,.app>div:last-child>.ww-codes:last-child{border-radius:0 0 var(--r-card) var(--r-card)}
 </style>
 <link rel="stylesheet" href="look.css">
 </head>
