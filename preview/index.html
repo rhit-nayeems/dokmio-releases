@@ -1126,6 +1126,16 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
   .pl-v{align-self:start;position:sticky;top:96px}
 }
 #receipt .rcpt{margin-inline:0}
+/* Each point's label sits on its own line above it, so no label wraps beside a one-line point. */
+.pl-l li{grid-template-columns:minmax(0,1fr);row-gap:2px}
+@media (min-width:900px){
+  /* The Dokmio column carries the longest answers: give it the room, so rows stay two lines. */
+  .cmp5 .cr{grid-template-columns:minmax(0,1.05fr) repeat(4,minmax(0,.95fr)) minmax(0,1.5fr)}
+  /* Coming soon tiles share the four-column grid of the cards above them. */
+  .ig-l.ig-3{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* The early-access panel follows the walkthrough panel at one section gap, not two. */
+#next+#beta.sec{padding-top:0}
 </style>
 <link rel="stylesheet" href="look.css">
 </head>
@@ -1429,7 +1439,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
             <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Test proof</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>Fail without it</span></li>
             <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Small breaks</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>Caught 7 of 7</span></li>
             <li class="rcpt-row"><span class="rcpt-k">Written by</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="am" aria-hidden="true"><use href="#i-claude"/></svg>Opus 5.5</span></li>
-            <li class="rcpt-row"><span class="rcpt-k">Checked by</span><span class="rcpt-m">from the other vendor</span><span class="rcpt-v"><svg class="am am-codex" aria-hidden="true"><use href="#i-codex"/></svg>GPT-6.2 Codex</span></li>
+            <li class="rcpt-row"><span class="rcpt-k">Checked by</span><span class="rcpt-m">other vendor</span><span class="rcpt-v"><svg class="am am-codex" aria-hidden="true"><use href="#i-codex"/></svg>GPT-6.2 Codex</span></li>
             <li class="rcpt-row"><span class="rcpt-k">Used</span><span class="rcpt-m"></span><span class="rcpt-v">14 min, 31 agent calls</span></li>
             <li class="rcpt-row"><span class="rcpt-k">Left for you</span><span class="rcpt-m"></span><span class="rcpt-v">Nothing flagged</span></li>
           </ol>

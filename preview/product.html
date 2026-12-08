@@ -1532,6 +1532,14 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
   .chp-v{align-self:start;position:sticky;top:140px}
 }
 #receipt .rcpt{margin-inline:0}
+/* Walkthrough: side-by-side cards end level, and code gets the width it needs to stay on one line. */
+.wk-dp .two:has(>.cmt){align-items:stretch}
+.wk-dp .two>.app{display:flex;flex-direction:column}
+.wk-dp .two>.app>.iss-m{margin-top:auto}
+.wk-dp .two>.app>.iss-d{margin-bottom:14px}
+.wk-dp .two:has(.ww-code){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.pr-t td{vertical-align:top}
+.flp{vertical-align:top}
 </style>
 <link rel="stylesheet" href="look.css">
 </head>
@@ -1777,8 +1785,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 <li class="wk-step" data-t="5:10">
             <div class="wk-txt"><span class="wk-tm">5:10 PM</span><h3>Proven</h3><p>Claude makes the check and the charge atomic. All 214 tests pass, the new tests fail without the fix, and mutation testing shows they kill all 7 mutants.</p></div>
             <div class="dp">
-              <div class="two">
-                <div class="stack">
+              <div class="stack">
                   <div class="app" data-a="in 0 .12">
                     <div class="app-h"><span class="agent"><svg class="am" aria-hidden="true"><use href="#i-claude"/></svg><b>Revision 1</b></span><span class="mono">same worktree</span></div>
                     <div class="ww-codes"><div class="ww-code">
@@ -1789,6 +1796,8 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
                       <div class="ln"><span class="no">16</span><span class="sg"></span><code>}</code></div>
                     </div></div>
                   </div>
+              <div class="two">
+                <div class="stack">
                   <div class="app app-b" data-a="in .14 .24">
                     <table class="pr-t">
                       <thead><tr><th scope="col">Fix removed, new tests kept</th><th scope="col">Result</th></tr></thead>
@@ -1814,6 +1823,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
                   <p class="ckr" data-a="in .58 .68"><svg class="g" aria-hidden="true"><use href="#i-check"/></svg><span>Checks: 214 of 214 at <code>9f3c2ab</code></span></p>
                   <p class="ckr" data-a="in .64 .74"><svg class="am am-codex" aria-hidden="true"><use href="#i-codex"/></svg><span>Review: 3 of 3 criteria hold</span></p>
                 </div>
+              </div>
               </div>
             </div>
           </li>
@@ -2041,7 +2051,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
             <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Test proof</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>Fail without it</span></li>
             <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Small breaks</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>Caught 7 of 7</span></li>
             <li class="rcpt-row"><span class="rcpt-k">Written by</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="am" aria-hidden="true"><use href="#i-claude"/></svg>Opus 5.5</span></li>
-            <li class="rcpt-row"><span class="rcpt-k">Checked by</span><span class="rcpt-m">from the other vendor</span><span class="rcpt-v"><svg class="am am-codex" aria-hidden="true"><use href="#i-codex"/></svg>GPT-6.2 Codex</span></li>
+            <li class="rcpt-row"><span class="rcpt-k">Checked by</span><span class="rcpt-m">other vendor</span><span class="rcpt-v"><svg class="am am-codex" aria-hidden="true"><use href="#i-codex"/></svg>GPT-6.2 Codex</span></li>
             <li class="rcpt-row"><span class="rcpt-k">Used</span><span class="rcpt-m"></span><span class="rcpt-v">14 min, 31 agent calls</span></li>
             <li class="rcpt-row"><span class="rcpt-k">Left for you</span><span class="rcpt-m"></span><span class="rcpt-v">Nothing flagged</span></li>
           </ol>
