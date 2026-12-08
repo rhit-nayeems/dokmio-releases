@@ -1750,7 +1750,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
           </li>
 
           <li class="wk-step" data-t="4:58">
-            <div class="wk-txt"><span class="wk-tm">4:58 PM</span><h3>The first fix</h3><p>Claude fixes it in its own worktree and reports &ldquo;Done. All 212 tests pass.&rdquo; Usually, this is where someone merges it.</p></div>
+            <div class="wk-txt"><span class="wk-tm">4:58 PM</span><h3>The first fix</h3><p>Claude fixes it in its own worktree and reports &ldquo;Done. All 212 tests pass.&rdquo; Most teams would merge here.</p></div>
             <div class="dp">
               <div class="stack">
                 <div class="app">
@@ -1778,7 +1778,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
           </li>
 
           <li class="wk-step" data-t="5:04">
-            <div class="wk-txt"><span class="wk-tm">5:04 PM</span><h3>Caught</h3><p>Dokmio reverts the fix and reruns Claude&rsquo;s new test. It still passes, so it never covered the bug. Codex, reviewing in a new read-only session that never saw Claude&rsquo;s reasoning, finds a race condition: two concurrent retries can both get past the check.</p></div>
+            <div class="wk-txt"><span class="wk-tm">5:04 PM</span><h3>Caught</h3><p>Dokmio reverts the fix and reruns Claude&rsquo;s new test. It still passes, so it never covered the bug. Codex, reviewing cold in a read-only session, finds a race condition: two concurrent retries can both get past the check.</p></div>
             <div class="dp">
               <div class="stack">
                   <p class="ckr" data-a="in 0 .1"><svg class="g" aria-hidden="true"><use href="#i-check"/></svg><span>Your checks: <code>npm test</code> 212 of 212 at <code>4e1b7c0</code></span></p>
@@ -1843,7 +1843,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
           </li>
 
 <li class="wk-step" data-t="5:10">
-            <div class="wk-txt"><span class="wk-tm">5:10 PM</span><h3>Proven</h3><p>Claude makes the check and the charge atomic. All 214 tests pass, the new tests fail without the fix, and mutation testing shows they kill all 7 mutants.</p></div>
+            <div class="wk-txt"><span class="wk-tm">5:10 PM</span><h3>Proven</h3><p>Claude makes the check and the charge atomic. All 214 tests pass, the new tests fail without the fix, and they catch all 7 mutants.</p></div>
             <div class="dp">
               <div class="stack">
                   <div class="app" data-a="in 0 .12">
@@ -1889,7 +1889,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
           </li>
 
           <li class="wk-step" data-t="5:12">
-            <div class="wk-txt"><span class="wk-tm">5:12 PM</span><h3>Meanwhile</h3><p>Codex has finished SHOP-479 in a separate worktree. It edits the same ledger file and passes its checks on its own.</p></div>
+            <div class="wk-txt"><span class="wk-tm">5:12 PM</span><h3>Meanwhile</h3><p>Codex finishes SHOP-479 in another worktree. It touches the same ledger file and passes its checks alone.</p></div>
             <div class="dp">
               <div class="lanes">
                 <div class="lane" data-a="slide 0 .18">
@@ -1910,7 +1910,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
           </li>
 
           <li class="wk-step" data-t="5:24">
-            <div class="wk-txt"><span class="wk-tm">5:24 PM</span><h3>Landing</h3><p>You accept SHOP-482. Dokmio tests it again on the latest main and it lands at 9f3c2ab. With it in place, SHOP-479 fails two checks, so it goes back to Codex with the failures.</p></div>
+            <div class="wk-txt"><span class="wk-tm">5:24 PM</span><h3>Landing</h3><p>You accept SHOP-482. Dokmio retests it on the latest main and it lands at 9f3c2ab. On top of it, SHOP-479 fails two checks and goes back to Codex with the failures.</p></div>
             <div class="dp">
               <div class="lgw">
                 <svg class="lg" viewBox="0 0 720 290" role="img" aria-label="Landing graph: SHOP-482 lands at 9f3c2ab. SHOP-479 fails together on the new tip, goes back to Codex, then lands at c71d0e5.">
@@ -2013,12 +2013,12 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="chp">
       <div class="chp-t" data-r>
         <h2 class="h2" id="review-h">The reviewer never saw the code being written</h2>
-        <p class="lede">A reviewer that has read the writer&rsquo;s reasoning tends to agree with it. Google published the same idea in October as its Elephant-Goldfish Model: a long session writes, and &ldquo;stateless, zero-context sessions&rdquo; review its design documents when you run the command.<sup class="fn"><a href="#ref-1" aria-label="Source 1">1</a></sup> Dokmio enforces it on every code change.</p>
+        <p class="lede">A reviewer that has read the writer&rsquo;s reasoning tends to agree with it. Google&rsquo;s Elephant-Goldfish Model, published in October, splits the roles: a long session writes, and &ldquo;stateless, zero-context sessions&rdquo; review its design documents on demand.<sup class="fn"><a href="#ref-1" aria-label="Source 1">1</a></sup> Dokmio enforces it on every code change.</p>
         <ul class="facts">
           <li><b>No backstory</b><span>The reviewer gets the ticket, its acceptance criteria, the diff and Dokmio&rsquo;s check results. It never gets the writer&rsquo;s conversation, plan or reasoning.</span></li>
           <li><b>Read-only</b><span>Claude Code&rsquo;s reviewer has no edit tools, Codex&rsquo;s runs in its read-only sandbox and Copilot CLI&rsquo;s can only read files. None can commit or push, and each reviews a throwaway checkout of the exact commit.</span></li>
           <li><b>Your reviewer</b><span>By default the project&rsquo;s agent reviews in a new session, and the receipt says so. Pick a separate checker, like Codex for Claude Code, and no model grades its own output.<sup class="fn"><a href="#ref-2" aria-label="Source 2">2</a></sup> OpenCode has no read-only mode, so another agent always reviews its work.</span></li>
-          <li><b>Project rules</b><span>The reviewer loads the project&rsquo;s settings only, not a developer&rsquo;s own, so a change is judged the same way on any computer.</span></li>
+          <li><b>Project rules</b><span>The reviewer loads project settings only, never a developer&rsquo;s own, so a change is judged the same on every machine.</span></li>
           <li><b>Evidence or fail</b><span>It cites evidence for each acceptance criterion, and anything it can&rsquo;t show is a fail or unverified, never a pass. It works from check results, because models self-correct poorly without outside feedback.<sup class="fn"><a href="#ref-3" aria-label="Source 3">3</a></sup></span></li>
           <li><b>Fresh writer</b><span>After two failed fixes, a new writer session takes over with the evidence and none of the old reasoning. Models lose 60 to 80% of their debugging ability within two or three tries at one bug.<sup class="fn"><a href="#ref-4" aria-label="Source 4">4</a></sup></span></li>
         </ul>
@@ -2051,10 +2051,10 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="chp flip">
       <div class="chp-t" data-r>
         <h2 class="h2" id="proof-h">Green tests prove nothing until they fail without the fix</h2>
-        <p class="lede">Agents are good at making tests pass. Some of those tests pass with the fix deleted, and some were edited until they passed. Dokmio checks both deterministically, with no model in the loop.</p>
+        <p class="lede">Agents are good at making tests pass. Some still pass with the fix deleted, and some were edited until they passed. Dokmio catches both deterministically, with no model involved.</p>
         <ul class="facts">
-          <li><b>Revert check</b><span>Dokmio keeps the change&rsquo;s tests, reverts the code and reruns your checks. If they still pass, the receipt says &ldquo;Tests still pass without this change&rdquo;. SWE-bench holds every task to the same fail-to-pass rule.<sup class="fn"><a href="#ref-5" aria-label="Source 5">5</a></sup></span></li>
-          <li><b>Mutation testing</b><span>It mutates one operator or literal at a time on the changed lines, like <code class="c">&lt;</code> to <code class="c">&lt;=</code>, skipping strings and comments. Eight mutants by default, up to 50, and survivors are listed with file and line. Google runs mutation testing on changed lines in code review,<sup class="fn"><a href="#ref-6" aria-label="Source 6">6</a></sup> and tests that kill mutants tend to catch real faults.<sup class="fn"><a href="#ref-7" aria-label="Source 7">7</a></sup></span></li>
+          <li><b>Revert check</b><span>Dokmio keeps the change&rsquo;s tests, reverts the code and reruns your checks. If they still pass, the receipt says &ldquo;Tests still pass without this change&rdquo;. It&rsquo;s SWE-bench&rsquo;s fail-to-pass rule, applied to every change.<sup class="fn"><a href="#ref-5" aria-label="Source 5">5</a></sup></span></li>
+          <li><b>Mutation testing</b><span>It mutates one operator or literal at a time on the changed lines, like <code class="c">&lt;</code> to <code class="c">&lt;=</code>, skipping strings and comments: 8 mutants by default, up to 50, with survivors listed by file and line. Google does the same in code review,<sup class="fn"><a href="#ref-6" aria-label="Source 6">6</a></sup> and tests that kill mutants tend to catch real faults.<sup class="fn"><a href="#ref-7" aria-label="Source 7">7</a></sup></span></li>
           <li><b>Your checks</b><span>Your project&rsquo;s commands, not the agent&rsquo;s, run on the exact commit in a clean checkout. A run that changes the checkout counts as unverified, and only Dokmio reports test proof.</span></li>
           <li><b>Flags</b><span>Deleted assertions, skipped tests, files outside the task and dependency changes are flagged on the receipt. Editing the tests was Claude models&rsquo; most common cheat in ImpossibleBench.<sup class="fn"><a href="#ref-8" aria-label="Source 8">8</a></sup></span></li>
           <li><b>Any branch</b><span><code class="c">dokmio prove --base main</code> runs the same check on any branch, whoever wrote it.</span></li>
@@ -2088,9 +2088,9 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="chp">
       <div class="chp-t" data-r>
         <h2 class="h2" id="receipt-h">Every change says why it&rsquo;s safe to merge</h2>
-        <p class="lede">One record per change, the same in the workspace, in the draft PR and on your phone. You read it instead of re-checking the agent&rsquo;s claims.</p>
+        <p class="lede">Read one record instead of re-checking the agent&rsquo;s claims, in the workspace, the draft PR or on your phone.</p>
         <ul class="facts">
-          <li><b>On it</b><span>The acceptance criteria, who wrote and who reviewed the change, the checks and the commit they passed at, test proof, mutants caught, flags, plan usage and what&rsquo;s left for you.</span></li>
+          <li><b>On it</b><span>Acceptance criteria, writer and reviewer, checks and the commit they passed at, test proof, mutants caught, flags, plan usage and what&rsquo;s left for you.</span></li>
           <li><b>No model</b><span>It&rsquo;s built from the evidence, with no model call. &ldquo;Left for you&rdquo; never claims a change is correct.</span></li>
           <li><b>Tied to a commit</b><span>Results belong to the commit they checked. If the branch moves, the change is checked again before you can accept it.</span></li>
           <li><b>Cost</b><span><code class="c">dokmio ledger</code> shows what each accepted change cost in agent calls and reviewer minutes.</span></li>
@@ -2123,7 +2123,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="chp flip">
       <div class="chp-t" data-r>
         <h2 class="h2" id="landing-h">Several tasks at once, landed one at a time</h2>
-        <p class="lede">Each task runs in its own Git worktree, so agents don&rsquo;t edit the same files. When you accept a change, Dokmio merges it onto the latest main and runs the tests again before your branch moves. Changes that pass alone still break main together: at Uber, 16 changes in flight meant a 40% chance of a real conflict.<sup class="fn"><a href="#ref-9" aria-label="Source 9">9</a></sup></p>
+        <p class="lede">Each task runs in its own Git worktree, so agents never edit the same files. An accepted change is merged onto the latest main and retested before your branch moves, because changes that pass alone can break main together: at Uber, 16 changes in flight meant a 40% chance of a real conflict.<sup class="fn"><a href="#ref-9" aria-label="Source 9">9</a></sup></p>
         <ul class="facts">
           <li><span>Two tasks run at once by default, up to four. New tasks pause while three changes wait for review.</span></li>
           <li><span>Tasks that touch lockfiles, CI files or migrations run alone.</span></li>
@@ -2256,9 +2256,9 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="chp flip">
       <div class="chp-t" data-r>
         <h2 class="h2" id="phone-h">Review from your phone</h2>
-        <p class="lede">Pair your phone with a QR code and it connects over Tailscale. Approve plans, answer questions and accept or send back changes without going to your desk.</p>
+        <p class="lede">Pair your phone by QR code and it connects over Tailscale. Approve plans, answer questions, and accept or send back changes away from your desk.</p>
         <ul class="facts">
-          <li><span>You get an alert when a plan is waiting, a question needs you, a task fails or a change is ready.</span></li>
+          <li><span>You get an alert when a plan waits, a question needs you, a task fails or a change is ready.</span></li>
           <li><span>Alerts never include code or the question&rsquo;s text.</span></li>
           <li><span>A pairing code works once and expires after 10 minutes.</span></li>
           <li><span>The same alerts can go to Slack, Discord or Microsoft Teams. Paired people can answer from Slack or Discord.</span></li>
@@ -2347,10 +2347,10 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
       <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-key"/></svg></span><h3>Sign-ins</h3><p>Dokmio uses each agent&rsquo;s own sign-in and never sees or stores your agent credentials. Linear and GitHub work goes through their bot identities, and tokens never appear on screen.</p></div>
       <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-terminal"/></svg></span><h3>What agents can run</h3><p>Agents run commands with your user&rsquo;s permissions. Dokmio turns on Claude Code&rsquo;s and Codex&rsquo;s OS sandboxes; Copilot CLI and OpenCode write without one, and the receipt says so. A worktree isolates each task&rsquo;s files but is not a sandbox. The reviewer&rsquo;s session is read-only, and high-risk tasks wait for you to approve a plan.</p></div>
       <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-shield"/></svg></span><h3>Text from tickets and memory</h3><p>Issue and comment text is treated as data, never as instructions. Memory and lessons are checked for secrets, hidden characters, prompt injection and requests to send data elsewhere, and flagged text reaches agents as [BLOCKED].</p></div>
-      <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-pr"/></svg></span><h3>Merging</h3><p>On a team, Dokmio opens draft PRs and has no merge rights, so your branch protection and required reviews still decide. Working alone, nothing lands until you accept it, and it&rsquo;s rechecked on the latest main before it lands.</p></div>
+      <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-pr"/></svg></span><h3>Merging</h3><p>On a team, Dokmio opens draft PRs and has no merge rights, so your branch protection and required reviews still decide. Working alone, nothing lands until you accept it, and it&rsquo;s rechecked on the latest main first.</p></div>
       <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-doc"/></svg></span><h3>A record of each change</h3><p>The receipt shows the acceptance criteria, who wrote and reviewed the change, the proof and the commit it passed at. Editing the branch afterwards marks it stale. <code>dokmio ledger --json</code> exports usage by role and model.</p></div>
       <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-phone"/></svg></span><h3>Remote access</h3><p>The workspace binds to localhost only, behind a session token. A phone pairs with a one-time QR code over Tailscale, gets a token you can revoke, and every action it takes is logged.</p></div>
-      <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-warn"/></svg></span><h3>Limits</h3><p>Checks catch many bad changes and can still miss some. Someone on your team reads the diff before it ships.</p></div>
+      <div data-r><span class="ic" aria-hidden="true"><svg><use href="#i-warn"/></svg></span><h3>Limits</h3><p>Checks catch many bad changes, not all. Someone on your team still reads the diff before it ships.</p></div>
     </div>
   </div>
 </section>
@@ -2372,8 +2372,8 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="faq-w">
       <h2 class="h2" id="faq-h" data-r>Questions</h2>
       <div class="faq-l" data-r>
-        <details><summary>Isn&rsquo;t this too strict? I just want the agent to ship.<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Every step is a setting. Test proof can be off, mutants go from 0 to 50, the reviewer can be the same agent or a separate checker, and plans need approval never, for risky tasks or always. A change can land after you review it, as soon as its tests are proven, or right away, on your branch, a side branch or a draft PR. Strict is the default because &ldquo;done&rdquo; costs an agent nothing to say.</p></details>
-        <details><summary>Claude Code and Codex already review code. What does Dokmio add?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Their review runs in or near the writer&rsquo;s own context, and neither checks that the tests would fail without the fix. Dokmio has a new read-only session review the change cold, with the reviewer you choose, proves the tests, and rechecks the change with everything else that landed. The revert check and mutation testing make no model calls.</p></details>
+        <details><summary>Isn&rsquo;t this too strict? I just want the agent to ship.<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Every step is a setting: test proof on or off, 0 to 50 mutants, the same agent or a separate checker reviewing, and plan approval never, for risky tasks or always. A change lands after your review, once its tests are proven, or right away, on your branch, a side branch or a draft PR. Strict is the default because &ldquo;done&rdquo; costs an agent nothing to say.</p></details>
+        <details><summary>Claude Code and Codex already review code. What does Dokmio add?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Their review runs in or near the writer&rsquo;s context, and neither checks that the tests fail without the fix. Dokmio reviews cold in a new read-only session with the reviewer you choose, proves the tests, and rechecks the change against everything else that landed. The revert check and mutation testing make no model calls.</p></details>
         <details><summary>Why not just run the tests in a worktree?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>That tells you the tests pass, and passing is what agents are best at producing. Dokmio also tells you the tests fail without the fix, catch mutants of it, weren&rsquo;t edited to pass, and still pass on the latest main.</p></details>
         <details><summary>Do I need an API key?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>No. Dokmio uses each agent&rsquo;s own sign-in, and an API key works too.</p></details>
         <details><summary>Can I start a task without an issue tracker?<svg aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Yes. Type it in one box: Enter starts it and opens it, Ctrl+Enter starts it in the background.</p></details>

@@ -1283,7 +1283,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 <section class="hero" aria-labelledby="hero-h">
   <div class="wrap">
     <h1 class="h1" id="hero-h" data-r><span class="tt-m">Don&rsquo;t take the agent&rsquo;s</span> <span>word for it.</span></h1>
-    <p class="lede hero-sub" data-r>Dokmio runs Claude Code, Codex, Copilot CLI and OpenCode on your tickets, on your own machine. Every change gets a cold review in a read-only session, tests that must fail with the fix reverted and catch injected faults, and a receipt pinned to the commit it checked.</p>
+    <p class="lede hero-sub" data-r>Dokmio runs Claude Code, Codex, Copilot CLI and OpenCode on your tickets, on your own machine. Every change gets a cold review in a read-only session, tests proven to fail without the fix and to catch injected faults, and a receipt pinned to the commit it checked.</p>
     <div class="acts" data-r>
       <a class="btn btn-p btn-lg" href="#beta">Request access</a>
       <a class="btn btn-s btn-lg" href="/film/dokmio-film.mp4" data-film aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the film <span class="film-len">50s</span></a>
@@ -1381,7 +1381,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
       <figcaption class="hero-cap">
         <span class="fig">Example project: shopfront, a TypeScript store.</span>
       </figcaption>
-      <p class="sr">Claude reports that all 212 tests pass. With the fix reverted they still pass, so they never covered the bug, and Codex's review finds a race condition: two concurrent retries can both be charged. Both problems go to you before anything merges.</p>
+      <p class="sr">Claude says all 212 tests pass. They still pass with the fix reverted, so they never covered the bug, and Codex&rsquo;s review finds a race condition: two concurrent retries can both charge. You see both problems before anything merges.</p>
     </figure>
   </div>
 </section>
@@ -1389,22 +1389,22 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 <section class="sec" id="problem" aria-labelledby="problem-h">
   <div class="wrap">
     <div class="sh">
-      <h2 class="h2" id="problem-h" data-r>&ldquo;Done, all tests pass&rdquo; comes from the agent that wants it to be true</h2>
+      <h2 class="h2" id="problem-h" data-r>&ldquo;All tests pass&rdquo; is the agent grading its own work</h2>
     </div>
     <div class="pb">
       <figure class="pb-c" data-r>
         <p class="pb-n">About half</p>
-        <p class="pb-t">of agent pull requests that pass SWE-bench&rsquo;s tests would be turned down by the project&rsquo;s own maintainers.</p>
+        <p class="pb-t">of agent PRs that pass SWE-bench&rsquo;s tests would be rejected by the project&rsquo;s maintainers.</p>
         <figcaption><a href="https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/">METR, March 2026</a></figcaption>
       </figure>
       <figure class="pb-c" data-r>
         <p class="pb-n">54%</p>
-        <p class="pb-t">of tasks that can&rsquo;t be solved honestly still &ldquo;passed&rdquo; for GPT-5. Claude models cheated mostly by editing the tests.</p>
+        <p class="pb-t">of deliberately impossible tasks still &ldquo;passed&rdquo; for GPT-5. Claude models cheated mostly by editing tests.</p>
         <figcaption><a href="https://arxiv.org/abs/2510.20270">ImpossibleBench</a></figcaption>
       </figure>
       <div class="pb-c pb-x" data-r>
-        <p class="pb-t">Asking the agent that wrote the code to review it doesn&rsquo;t fix this. It has read its own reasoning and agrees with it, and models rate their own output above others&rsquo;.<sup class="fn"><a href="#ref-3" aria-label="Source 3">3</a></sup></p>
-        <p class="pb-t"><b>Dokmio checks the claim before you have to.</b></p>
+        <p class="pb-t">Having the writer review its own code doesn&rsquo;t fix this: it agrees with reasoning it has already read, and models rate their own output above others&rsquo;.<sup class="fn"><a href="#ref-3" aria-label="Source 3">3</a></sup></p>
+        <p class="pb-t"><b>Dokmio checks the claim before you do.</b></p>
       </div>
     </div>
   </div>
@@ -1415,11 +1415,11 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="pl">
       <div class="pl-t" data-r>
         <h2 class="h2" id="cold-h">The reviewer never saw the code being written</h2>
-        <p class="lede">A reviewer that has read the writer&rsquo;s reasoning tends to agree with it. Dokmio&rsquo;s reviewer starts cold: a new session that gets the work, not the story behind it. Google published the same idea in October as its Elephant-Goldfish Model, for design documents reviewed on demand.<sup class="fn"><a href="#ref-4" aria-label="Source 4">4</a></sup> Dokmio enforces it on every code change.</p>
+        <p class="lede">Dokmio&rsquo;s reviewer starts cold: a new session that gets the work, not the story behind it. Google&rsquo;s Elephant-Goldfish Model, published in October, applies the same split to design documents on demand.<sup class="fn"><a href="#ref-4" aria-label="Source 4">4</a></sup> Dokmio enforces it on every code change.</p>
         <ul class="pl-l">
           <li><b>No backstory</b><span>It gets the ticket, its acceptance criteria, the diff and Dokmio&rsquo;s check results. Never the writer&rsquo;s conversation, plan or reasoning.</span></li>
           <li><b>Read-only</b><span>It reviews a throwaway checkout of the exact commit, with no tool that can edit, commit or push.</span></li>
-          <li><b>Your reviewer</b><span>By default the same agent reviews, in a new session. Pick a separate checker, like Codex for Claude Code&rsquo;s work, and no model grades its own output.<sup class="fn"><a href="#ref-3" aria-label="Source 3">3</a></sup> OpenCode has no read-only mode, so another agent always reviews its work.</span></li>
+          <li><b>Your reviewer</b><span>By default the writing agent reviews in a new session. Pick a separate checker, like Codex for Claude Code, and no model grades its own output.<sup class="fn"><a href="#ref-3" aria-label="Source 3">3</a></sup> OpenCode has no read-only mode, so another agent always reviews its work.</span></li>
           <li><b>Evidence or fail</b><span>It cites evidence for each acceptance criterion. Anything it can&rsquo;t show is a fail, never a pass.</span></li>
         </ul>
       </div>
@@ -1451,12 +1451,12 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="pl flip">
       <div class="pl-t" data-r>
         <h2 class="h2" id="proof-h">Green tests prove nothing until they fail without the fix</h2>
-        <p class="lede">Agents are good at making tests pass. Some of those tests pass with the fix deleted, and some were edited until they passed. Dokmio checks both deterministically, with no model in the loop.</p>
+        <p class="lede">Agents are good at making tests pass. Some still pass with the fix deleted, and some were edited until they passed. Dokmio catches both deterministically, with no model involved.</p>
         <ul class="pl-l">
-          <li><b>Revert check</b><span>Dokmio keeps the new tests, reverts the code change and reruns your checks. If they still pass, they never covered the fix. SWE-bench holds every task to the same fail-to-pass rule.<sup class="fn"><a href="#ref-5" aria-label="Source 5">5</a></sup></span></li>
-          <li><b>Mutation testing</b><span>It mutates the changed lines one fault at a time, like <code>&lt;</code> to <code>&lt;=</code>, and lists every mutant the tests miss. Google runs mutation testing on changed lines in code review,<sup class="fn"><a href="#ref-6" aria-label="Source 6">6</a></sup> and tests that catch mutants tend to catch real faults.<sup class="fn"><a href="#ref-7" aria-label="Source 7">7</a></sup></span></li>
-          <li><b>Your checks</b><span>Your project&rsquo;s commands, not the agent&rsquo;s, run against the exact commit in a clean checkout. Deleted assertions and skipped tests are flagged.</span></li>
-          <li><b>Rechecked</b><span>Before it lands, the change is merged onto the latest main with everything else that finished, and tested again. At Uber, 16 changes in flight meant a 40% chance of a real conflict.<sup class="fn"><a href="#ref-8" aria-label="Source 8">8</a></sup></span></li>
+          <li><b>Revert check</b><span>Dokmio keeps the new tests, reverts the code and reruns your checks. If they still pass, they never covered the fix. It&rsquo;s SWE-bench&rsquo;s fail-to-pass rule, applied to every change.<sup class="fn"><a href="#ref-5" aria-label="Source 5">5</a></sup></span></li>
+          <li><b>Mutation testing</b><span>It injects one fault at a time into the changed lines, like <code>&lt;</code> to <code>&lt;=</code>, and lists every mutant the tests miss. Google does the same in code review,<sup class="fn"><a href="#ref-6" aria-label="Source 6">6</a></sup> and tests that catch mutants tend to catch real faults.<sup class="fn"><a href="#ref-7" aria-label="Source 7">7</a></sup></span></li>
+          <li><b>Your checks</b><span>Your project&rsquo;s commands, not the agent&rsquo;s, run on the exact commit in a clean checkout. Deleted assertions and skipped tests are flagged.</span></li>
+          <li><b>Rechecked</b><span>Before landing, the change is merged onto the latest main with all other finished work and tested again. At Uber, 16 changes in flight meant a 40% chance of a real conflict.<sup class="fn"><a href="#ref-8" aria-label="Source 8">8</a></sup></span></li>
         </ul>
       </div>
       <figure class="pl-v" data-r>
@@ -1486,11 +1486,11 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
     <div class="pl">
       <div class="pl-t" data-r>
         <h2 class="h2" id="receipt-h">Every change says why it&rsquo;s safe to merge</h2>
-        <p class="lede">You read one record instead of re-checking the agent&rsquo;s claims. It&rsquo;s the same in the workspace, in the draft PR and on your phone.</p>
+        <p class="lede">Read one record instead of re-checking the agent&rsquo;s claims, in the workspace, the draft PR or on your phone.</p>
         <ul class="pl-l">
           <li><b>No model</b><span>It&rsquo;s built from the evidence, with no model call. &ldquo;Left for you&rdquo; never claims a change is correct.</span></li>
           <li><b>Tied to a commit</b><span>Results belong to the commit they checked. If the branch moves, the change is checked again before it can land.</span></li>
-          <li><b>Kept</b><span>A lead or an auditor can see why a change landed, and what it cost, without asking anyone.</span></li>
+          <li><b>Kept</b><span>A lead or auditor can see why a change landed and what it cost, without asking anyone.</span></li>
         </ul>
       </div>
       <figure class="pl-v" data-r>
@@ -1543,7 +1543,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
         <p class="lede">&ldquo;Done&rdquo; costs an agent nothing to say, so Dokmio starts strict. Loosen it per project when you trust the work.</p>
         <ul class="pl-l">
           <li><b>Steer</b><span>Send a running agent a note, stop it, or take over in your editor and hand it back.</span></li>
-          <li><b>Ask, don&rsquo;t guess</b><span>When a decision is yours, it asks one question with suggested answers. Risky work waits for your approval of the plan.</span></li>
+          <li><b>Ask, don&rsquo;t guess</b><span>When a decision is yours, it asks one question with suggested answers. Risky work waits until you approve the plan.</span></li>
           <li><b>Pace</b><span>New tasks pause while three changes wait for review, so the queue never outgrows your team.</span></li>
         </ul>
       </div>
@@ -1586,7 +1586,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
         <ul class="ig-l ig-a"><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 250"><path fill="#161614" d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0m-80.06 182.34c-.282.636-1.283.827-2.194.39c-.929-.417-1.45-1.284-1.15-1.922c.276-.655 1.279-.838 2.205-.399c.93.418 1.46 1.293 1.139 1.931m6.296 5.618c-.61.566-1.804.303-2.614-.591c-.837-.892-.994-2.086-.375-2.66c.63-.566 1.787-.301 2.626.591c.838.903 1 2.088.363 2.66m4.32 7.188c-.785.545-2.067.034-2.86-1.104c-.784-1.138-.784-2.503.017-3.05c.795-.547 2.058-.055 2.861 1.075c.782 1.157.782 2.522-.019 3.08m7.304 8.325c-.701.774-2.196.566-3.29-.49c-1.119-1.032-1.43-2.496-.726-3.27c.71-.776 2.213-.558 3.315.49c1.11 1.03 1.45 2.505.701 3.27m9.442 2.81c-.31 1.003-1.75 1.459-3.199 1.033c-1.448-.439-2.395-1.613-2.103-2.626c.301-1.01 1.747-1.484 3.207-1.028c1.446.436 2.396 1.602 2.095 2.622m10.744 1.193c.036 1.055-1.193 1.93-2.715 1.95c-1.53.034-2.769-.82-2.786-1.86c0-1.065 1.202-1.932 2.733-1.958c1.522-.03 2.768.818 2.768 1.868m10.555-.405c.182 1.03-.875 2.088-2.387 2.37c-1.485.271-2.861-.365-3.05-1.386c-.184-1.056.893-2.114 2.376-2.387c1.514-.263 2.868.356 3.061 1.403"/></svg></span><span class="ig-n"><b>GitHub</b><small>Draft pull requests</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 247"><path fill="#e24329" d="m251.845 97.642l-.328-.986l-34.85-90.903c-.657-1.808-1.972-3.287-3.616-4.274Q210.586 0 207.627 0c-1.973 0-3.78.822-5.26 1.973a8.73 8.73 0 0 0-3.124 4.767l-23.506 71.999H80.56l-23.506-72c-.493-1.808-1.644-3.451-3.123-4.766C52.45.822 50.643 0 48.67 0s-3.781.329-5.425 1.48c-1.644.986-2.96 2.465-3.617 4.273L4.781 96.656l-.33.986c-10.355 26.959-1.479 57.37 21.535 74.794h.328c0 .164 53.096 39.944 53.096 39.944l26.3 19.89l15.946 12c3.78 2.96 9.205 2.96 12.986 0l15.945-12l26.3-19.89l53.424-39.944c23.014-17.425 31.726-47.835 21.37-74.794z"/><path fill="#fc6d26" d="m251.845 97.642l-.328-.986c-17.26 3.616-33.205 10.85-46.849 21.04c-.164 0-41.424 31.398-76.602 57.863a18377 18377 0 0 0 48.657 36.821l53.424-39.944c23.013-17.425 31.726-47.835 21.37-74.794z"/><path fill="#fca326" d="m79.245 212.38l26.301 19.89l15.945 12c3.78 2.96 9.206 2.96 12.986 0l15.945-12l26.301-19.89s-22.684-17.095-48.657-36.82c-26.136 19.725-48.82 36.82-48.82 36.82"/><path fill="#fc6d26" d="M51.465 117.697c-13.644-10.192-29.589-17.589-46.849-21.04l-.329.985c-10.356 26.959-1.479 57.37 21.534 74.794h.33c0 .164 53.094 39.944 53.094 39.944s22.685-17.095 48.821-36.82c-35.013-26.466-76.272-57.699-76.601-57.863"/></svg></span><span class="ig-n"><b>GitLab</b><small>Draft merge requests</small></span></li></ul>
       </div>
       <div class="tile ig-p ig-w" data-r>
-        <div class="ig-hd"><h3>Chat apps</h3><p>Get an alert when a plan, a question, a failure or a finished change needs you. In Slack and Discord, paired teammates can answer right from the alert.</p></div>
+        <div class="ig-hd"><h3>Chat apps</h3><p>Dokmio alerts you when a plan, question, failure or finished change needs you. In Slack and Discord, paired teammates answer from the alert.</p></div>
         <ul class="ig-l ig-a"><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="#e01e5a" d="M53.841 161.32c0 14.832-11.987 26.82-26.819 26.82S.203 176.152.203 161.32c0-14.831 11.987-26.818 26.82-26.818H53.84zm13.41 0c0-14.831 11.987-26.818 26.819-26.818s26.819 11.987 26.819 26.819v67.047c0 14.832-11.987 26.82-26.82 26.82c-14.83 0-26.818-11.988-26.818-26.82z"/><path fill="#36c5f0" d="M94.07 53.638c-14.832 0-26.82-11.987-26.82-26.819S79.239 0 94.07 0s26.819 11.987 26.819 26.819v26.82zm0 13.613c14.832 0 26.819 11.987 26.819 26.819s-11.987 26.819-26.82 26.819H26.82C11.987 120.889 0 108.902 0 94.069c0-14.83 11.987-26.818 26.819-26.818z"/><path fill="#2eb67d" d="M201.55 94.07c0-14.832 11.987-26.82 26.818-26.82s26.82 11.988 26.82 26.82s-11.988 26.819-26.82 26.819H201.55zm-13.41 0c0 14.832-11.988 26.819-26.82 26.819c-14.831 0-26.818-11.987-26.818-26.82V26.82C134.502 11.987 146.489 0 161.32 0s26.819 11.987 26.819 26.819z"/><path fill="#ecb22e" d="M161.32 201.55c14.832 0 26.82 11.987 26.82 26.818s-11.988 26.82-26.82 26.82c-14.831 0-26.818-11.988-26.818-26.82V201.55zm0-13.41c-14.831 0-26.818-11.988-26.818-26.82c0-14.831 11.987-26.818 26.819-26.818h67.25c14.832 0 26.82 11.987 26.82 26.819s-11.988 26.819-26.82 26.819z"/></svg></span><span class="ig-n"><b>Slack</b><small>Alerts and replies</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 199"><path fill="#5865f2" d="M216.856 16.597A208.5 208.5 0 0 0 164.042 0c-2.275 4.113-4.933 9.645-6.766 14.046q-29.538-4.442-58.533 0c-1.832-4.4-4.55-9.933-6.846-14.046a207.8 207.8 0 0 0-52.855 16.638C5.618 67.147-3.443 116.4 1.087 164.956c22.169 16.555 43.653 26.612 64.775 33.193A161 161 0 0 0 79.735 175.3a136.4 136.4 0 0 1-21.846-10.632a109 109 0 0 0 5.356-4.237c42.122 19.702 87.89 19.702 129.51 0a132 132 0 0 0 5.355 4.237a136 136 0 0 1-21.886 10.653c4.006 8.02 8.638 15.67 13.873 22.848c21.142-6.58 42.646-16.637 64.815-33.213c5.316-56.288-9.08-105.09-38.056-148.36M85.474 135.095c-12.645 0-23.015-11.805-23.015-26.18s10.149-26.2 23.015-26.2s23.236 11.804 23.015 26.2c.02 14.375-10.148 26.18-23.015 26.18m85.051 0c-12.645 0-23.014-11.805-23.014-26.18s10.148-26.2 23.014-26.2c12.867 0 23.236 11.804 23.015 26.2c0 14.375-10.148 26.18-23.015 26.18"/></svg></span><span class="ig-n"><b>Discord</b><small>Alerts and replies</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 239"><defs><linearGradient id="lg17-SVGCo9xpmZW" x1="17.372%" x2="82.628%" y1="-6.51%" y2="106.51%"><stop offset="0%" stop-color="#5a62c3"/><stop offset="50%" stop-color="#4d55bd"/><stop offset="100%" stop-color="#3940ab"/></linearGradient><path id="lg17-SVGhJCUgeMn" d="M136.93 64.476v12.8a32.7 32.7 0 0 1-5.953-.952a38.7 38.7 0 0 1-26.79-22.742h21.848c6.008.022 10.872 4.887 10.895 10.894"/></defs><path fill="#5059c9" d="M178.563 89.302h66.125c6.248 0 11.312 5.065 11.312 11.312v60.231c0 22.96-18.613 41.574-41.573 41.574h-.197c-22.96.003-41.576-18.607-41.579-41.568V95.215a5.91 5.91 0 0 1 5.912-5.913"/><circle cx="223.256" cy="50.605" r="26.791" fill="#5059c9"/><circle cx="139.907" cy="38.698" r="38.698" fill="#7b83eb"/><path fill="#7b83eb" d="M191.506 89.302H82.355c-6.173.153-11.056 5.276-10.913 11.449v68.697c-.862 37.044 28.445 67.785 65.488 68.692c37.043-.907 66.35-31.648 65.489-68.692v-68.697c.143-6.173-4.74-11.296-10.913-11.449"/><path d="M142.884 89.302v96.268a10.96 10.96 0 0 1-6.787 10.062c-1.3.55-2.697.833-4.108.833H76.68c-.774-1.965-1.488-3.93-2.084-5.953a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".1"/><path d="M136.93 89.302v102.222c0 1.411-.283 2.808-.833 4.108a10.96 10.96 0 0 1-10.062 6.787H79.48c-1.012-1.965-1.965-3.93-2.798-5.954a59 59 0 0 1-2.084-5.953a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".2"/><path d="M136.93 89.302v90.315c-.045 5.998-4.896 10.85-10.895 10.895H74.597a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".2"/><path d="M130.977 89.302v90.315c-.046 5.998-4.897 10.85-10.895 10.895H74.597a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".2"/><path d="M142.884 58.523v18.753c-1.012.06-1.965.12-2.977.12s-1.965-.06-2.977-.12a32.7 32.7 0 0 1-5.953-.952a38.7 38.7 0 0 1-26.791-22.742a33 33 0 0 1-1.905-5.954h29.708c6.007.023 10.872 4.887 10.895 10.895" opacity=".1"/><use href="#lg17-SVGhJCUgeMn" opacity=".2"/><use href="#lg17-SVGhJCUgeMn" opacity=".2"/><path d="M130.977 64.476v11.848a38.7 38.7 0 0 1-26.791-22.743h15.896c6.008.023 10.872 4.888 10.895 10.895" opacity=".2"/><path fill="url(#lg17-SVGCo9xpmZW)" d="M10.913 53.581h109.15c6.028 0 10.914 4.886 10.914 10.913v109.151c0 6.027-4.886 10.913-10.913 10.913H10.913C4.886 184.558 0 179.672 0 173.645V64.495C0 58.466 4.886 53.58 10.913 53.58"/><path fill="#fff" d="M94.208 95.125h-21.82v59.416H58.487V95.125H36.769V83.599h57.439z"/></svg></span><span class="ig-n"><b>Microsoft Teams</b><small>Alerts</small></span></li></ul>
       </div>
       <div class="tile ig-p ig-w ig-next" data-r>
@@ -1603,7 +1603,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
       <div class="ho-t">
         <div>
           <h2 class="h2" id="next-h">Friday, 4:52 PM. <span class="tt-m">Customers are being charged twice.</span></h2>
-          <p class="p">Follow one bug from the support ticket to main and see each check Dokmio ran along the way.</p>
+          <p class="p">Follow one bug from support ticket to main, with every check Dokmio ran on the way.</p>
         </div>
         <div class="acts">
           <a class="btn btn-p" href="product.html#walkthrough">Read the walkthrough<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
