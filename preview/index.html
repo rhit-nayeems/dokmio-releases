@@ -1128,6 +1128,8 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 #receipt .rcpt{margin-inline:0}
 /* Each point's label sits on its own line above it, so no label wraps beside a one-line point. */
 .pl-l li{grid-template-columns:minmax(0,1fr);row-gap:2px}
+/* labels read as words, like the rest of the site's labels */
+.pl-l li>b{font:500 13px/1.6 var(--sans);letter-spacing:-.005em;text-transform:none;color:var(--ink)}
 @media (min-width:900px){
   /* The Dokmio column carries the longest answers: give it the room, so rows stay two lines. */
   .cmp5 .cr{grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,.9fr)) minmax(0,1.8fr)}

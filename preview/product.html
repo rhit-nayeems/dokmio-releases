@@ -1545,10 +1545,10 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 .wk-step .fin{grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .wk-step .fin .rcpt{max-width:none}
 /* A labelled point puts its label on its own line, so every description starts at the same edge. */
-/* labelled points read like Home's: a mono label on its own line, the point under it */
+/* labelled points: the label on its own line, the point under it, as on Home */
 .facts li:has(>b){display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;font-size:14.5px;color:var(--muted)}
 .facts li:has(>b)::before{display:none}
-.facts li:has(>b)>b{font:500 12px/1.9 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.facts li:has(>b)>b{font:500 13px/1.6 var(--sans);color:var(--ink)}
 /* Receipt rows: label and value sit on one line even when the value starts with an icon. */
 .rcpt-row{align-items:center}
 /* The phone pairing figure fills its column like the other figures. */
