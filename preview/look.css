@@ -1,0 +1,71 @@
+/* Dokmio site look: plain, solid surfaces. Loaded last on every page.
+   The product's own material (diffs, checks, receipts) carries the page; the surfaces
+   around it stay quiet. Pass and fail keep their green and red; everything else is grey. */
+
+:root{
+  --bg:#F6F6F4;
+  --line:rgba(20,20,20,.09);--line-2:rgba(20,20,20,.14);
+  /* the old glass tokens, now solid */
+  --g-card:#FFFFFF;--g-nav:#FFFFFF;--g-ctl:#FFFFFF;--glass:#FFFFFF;
+  --g-blur:none;--sheen:none;
+  --rim-top:transparent;--rim-bot:transparent;--rim-shade:rgba(20,20,20,.1);
+  --g-shadow:0 0 0 1px rgba(20,20,20,.08),0 1px 2px rgba(20,20,20,.04);
+  --surface-shadow:0 0 0 1px rgba(20,20,20,.08),0 1px 2px rgba(20,20,20,.04);
+}
+html,body{background:var(--bg)}
+
+/* no background blobs, no lens */
+.lq{display:none!important}
+.nav::before,.sbar::before,.sbar-in,.btn,.btn-p,.btn-s,.menu-p,
+.card,.tile,.vp,.ho,.dt,.faq-l,.cmd,#beta .wrap>.beta{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* surfaces: white, a hairline edge, no glare that follows the pointer */
+.card,.tile,.vp,.ho,.dt,.faq-l,#beta .wrap>.beta{background:#FFFFFF!important;box-shadow:var(--surface-shadow)!important}
+.card::before,.tile::before,.vp::before,.ho::before,.dt::before,.faq-l::before,
+.card::after,.tile::after,.vp::after,.ho::after,.dt::after,.faq-l::after,#beta .wrap>.beta::after{display:none!important}
+
+/* header and section bar: solid white capsules */
+.nav::before{background:#FFFFFF!important;box-shadow:var(--surface-shadow),0 6px 20px -12px rgba(20,20,20,.18)!important}
+.sbar::before{background:#FFFFFF!important;box-shadow:var(--surface-shadow)!important}
+.sbar-in{background:#FFFFFF!important;box-shadow:var(--surface-shadow),0 6px 20px -12px rgba(20,20,20,.18)!important}
+
+/* the moving pill under the current link: a plain grey fill */
+.nav-links .k-th,.sbar-th{background:rgba(20,20,20,.06)!important;box-shadow:none!important}
+.nav-links a[aria-current="page"]{background:transparent;box-shadow:none}
+
+/* buttons: the main action is solid ink, the second is white with an edge */
+.btn-p,html.lens .btn-p{background:var(--ink)!important;color:#FFFFFF!important;
+  box-shadow:0 1px 2px rgba(20,20,20,.2)!important}
+.btn-p::before,.btn-p::after,.btn-s::before,.btn-s::after{content:none!important}
+.btn-p:hover{background:#2C2C31!important}
+.btn-p:active{background:#000!important}
+.btn-s{background:#FFFFFF!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line-2)!important}
+.btn-s:hover{background:#FAFAF8!important}
+
+/* headings in one colour */
+.tt-m,.hero .tt-m{color:inherit!important}
+
+
+/* Details: four items in two columns */
+@media (min-width:560px){
+  .dt{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .dt>div,.dt>div:nth-last-child(-n+3){border-bottom:1px solid var(--line)}
+  .dt>div:nth-last-child(-n+2){border-bottom:0}
+}
+
+/* footer: end the page a short step below the last line, not a screen-height gap */
+.foot{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+
+/* footer: the privacy link reads as a quiet link */
+.foot-base .fm a{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.foot-base .fm a:hover{text-decoration-color:currentColor}
+
+/* no coloured glows behind the hero, the hero app or the sections */
+.hero::before,.hero-fig::before,
+#value::before,#local::before,#next::before,#security::before,#details::before,#faq::before{display:none!important}
+
+/* the privacy link under the beta form */
+.beta-priv{margin-top:6px}
+.beta-priv a{color:inherit;text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.beta-priv a:hover{color:var(--ink);text-decoration-color:currentColor}
+.beta.sent .beta-priv{display:block}
