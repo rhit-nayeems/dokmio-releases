@@ -677,7 +677,7 @@ html:not(.mo) .wk-time>span{transition:none}
 .wk-dp>.dp{position:relative;inset:auto;grid-area:1/1;justify-content:flex-start}
 .wk-txt p{font-size:16px;color:var(--ink-2)}
 .wk-steps>li{row-gap:16px;padding:28px 0 32px}
-.wk-dp .two:has(.ww-code){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.wk-dp .two:has(.ww-code){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .wk-dp .ww-code .ln{font-size:12.5px}
 .app .ww-code .ln code{padding-left:4ch;text-indent:-4ch}
 .wk-dp .fin{align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
@@ -1533,11 +1533,11 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 }
 #receipt .rcpt{margin-inline:0}
 /* Walkthrough: side-by-side cards end level, and code gets the width it needs to stay on one line. */
-.wk-dp .two:has(>.cmt){align-items:stretch}
-.wk-dp .two>.app{display:flex;flex-direction:column}
-.wk-dp .two>.app>.iss-m{margin-top:auto}
-.wk-dp .two>.app>.iss-d{margin-bottom:14px}
-.wk-dp .two:has(.ww-code){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.two:has(>.cmt){align-items:stretch}
+.two>.app{display:flex;flex-direction:column}
+.two>.app>.iss-m{margin-top:auto}
+.two>.app>.iss-d{margin-bottom:14px}
+@media (min-width:768px){.two:has(.ww-code){grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
 .pr-t td{vertical-align:top}
 .flp{vertical-align:top}
 </style>
@@ -1722,8 +1722,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
           <li class="wk-step" data-t="5:04">
             <div class="wk-txt"><span class="wk-tm">5:04 PM</span><h3>Caught</h3><p>Dokmio reverts the fix and reruns Claude&rsquo;s new test. It still passes, so it never covered the bug. Codex, reviewing in a new read-only session that never saw Claude&rsquo;s reasoning, finds a race condition: two concurrent retries can both get past the check.</p></div>
             <div class="dp">
-              <div class="two">
-                <div class="stack">
+              <div class="stack">
                   <p class="ckr" data-a="in 0 .1"><svg class="g" aria-hidden="true"><use href="#i-check"/></svg><span>Your checks: <code>npm test</code> 212 of 212 at <code>4e1b7c0</code></span></p>
                   <div class="app sk" data-a="in .08 .18">
                     <div class="app-h"><svg aria-hidden="true"><use href="#i-back"/></svg><b>Fix removed, new test kept</b></div>
@@ -1732,6 +1731,8 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
                       <div class="ln add"><span class="no">15</span><span class="sg">+</span><code>  <span class="k">await</span> processed.add(event.id);</code><i class="strike" data-a="strike .26 .36"></i></div>
                     </div></div>
                   </div>
+              <div class="two">
+                <div class="stack">
                   <div class="run"><span>Rerun</span><span class="bar"><b data-a="strike .36 .54"></b></span><span class="cnt">212 passed</span></div>
                   <p class="verd warn" data-a="in .56 .66"><svg aria-hidden="true"><use href="#i-warn"/></svg>Tests still pass without this change</p>
                   <p class="nt" data-a="in .64 .72">The new test mocked the charge client and never counted charges.</p>
@@ -1743,6 +1744,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
                   </div>
                   <p class="lfy" data-a="in .72 .82"><svg aria-hidden="true"><use href="#i-warn"/></svg><b>Left for you: 2 items</b><span class="mut">Done when: 1 of 3 met</span></p>
                 </div>
+              </div>
               </div>
             </div>
           </li>
