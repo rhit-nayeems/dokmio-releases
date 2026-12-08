@@ -517,5 +517,6 @@ small.xn{display:block;margin-top:3px;font-size:13px}
 .pl-l li>span,.facts li>span{color:var(--ink-2)}
 .facts li>span small.xn{color:var(--muted)}
 .vp p:not(.xn),.dt p:not(.xn){color:var(--ink-2)}
+.vp p.xn{grid-column:2}
 .vp p.xn,.dt p.xn{margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--muted)}
 .pb-c .xn{margin-top:-4px}
