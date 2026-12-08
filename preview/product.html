@@ -1552,9 +1552,19 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 /* Receipt rows: label and value sit on one line even when the value starts with an icon. */
 .rcpt-row{align-items:center}
 /* The phone pairing figure fills its column like the other figures. */
-.pf{width:100%}
+.pf{width:100%;max-width:none}
 /* the big count lost its size to the caption rule beside it */
 .big7 .n7{font:inherit;letter-spacing:inherit;color:var(--w-ink)}
+.pl-cap{font:400 13px/1.5 var(--sans)}
+.pl-cap code{font:500 12.5px/1 var(--mono)}
+.chp-v .pl-cap{margin-top:-2px}
+/* security rows: on narrow screens the text runs under the icon, not beside it */
+@media (max-width:639px){
+  .vp>div{grid-template-columns:30px minmax(0,1fr);column-gap:12px;padding:22px 20px 24px}
+  .vp .ic{grid-row:1;width:30px;height:30px;border-radius:8px}.vp .ic svg{width:16px;height:16px}
+  .vp h3{margin:0;align-self:center}
+  .vp p{grid-column:1/-1;margin-top:10px}
+}
 /* code lines run to the card edge: keep the card's rounded corners */
 .app>.ww-codes:last-child,.app>div:last-child>.ww-codes:last-child{border-radius:0 0 var(--r-card) var(--r-card)}
 </style>
