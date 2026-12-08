@@ -1501,8 +1501,6 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 .tg.on::after{left:12px}
 @media (max-width:479px){.sset-l li{padding:0 16px}.sset-h{padding:0 16px}}
 
-/* product page: the pillar kicker above the heading, and figure captions */
-.chp-t .kick{margin-bottom:-8px}
 </style>
 <style id="s-sources">
 /* footnote markers and the sources list in the footer */
@@ -1568,6 +1566,15 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 }
 /* code lines run to the card edge: keep the card's rounded corners */
 .app>.ww-codes:last-child,.app>div:last-child>.ww-codes:last-child{border-radius:0 0 var(--r-card) var(--r-card)}
+/* compact: about 10% narrower and smaller than before, every element kept */
+:root{
+  --max:880px;
+  --sec:clamp(40px,4vw,56px);
+  --fs-h1:clamp(36px,3.3vw + 20px,66px);
+  --fs-h2:clamp(28px,1.6vw + 19px,40px);
+}
+.ho-t .h2,.beta-t .h2,.pl-t .h2,.chp-t .h2{font-size:var(--fs-h2)}
+.pb-n{font-size:clamp(32px,1.6vw + 20px,44px)}
 </style>
 <link rel="stylesheet" href="look.css">
 </head>
@@ -1982,7 +1989,6 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
   <div class="wrap">
     <div class="chp">
       <div class="chp-t" data-r>
-        <span class="kick">1 · Cold review</span>
         <h2 class="h2" id="review-h">The reviewer never saw the code being written</h2>
         <p class="lede">A reviewer that has read the writer&rsquo;s reasoning tends to agree with it. Google published the same idea in October as its Elephant-Goldfish Model: a long session writes, and &ldquo;stateless, zero-context sessions&rdquo; review its design documents when you run the command.<sup class="fn"><a href="#ref-1" aria-label="Source 1">1</a></sup> Dokmio enforces it on every code change.</p>
         <ul class="facts">
@@ -2021,7 +2027,6 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
   <div class="wrap">
     <div class="chp flip">
       <div class="chp-t" data-r>
-        <span class="kick">2 · Test proof</span>
         <h2 class="h2" id="proof-h">Green tests prove nothing until they fail without the fix</h2>
         <p class="lede">Agents are good at making tests pass. Some of those tests pass with the fix deleted, and some were edited until they passed. Dokmio checks both deterministically, with no model in the loop.</p>
         <ul class="facts">
@@ -2059,7 +2064,6 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
   <div class="wrap">
     <div class="chp">
       <div class="chp-t" data-r>
-        <span class="kick">3 · The receipt</span>
         <h2 class="h2" id="receipt-h">Every change says why it&rsquo;s safe to merge</h2>
         <p class="lede">One record per change, the same in the workspace, in the draft PR and on your phone. You read it instead of re-checking the agent&rsquo;s claims.</p>
         <ul class="facts">
