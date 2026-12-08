@@ -1532,6 +1532,7 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
   .chp-v{align-self:start;position:sticky;top:140px}
 }
 #receipt .rcpt{margin-inline:0}
+@media (max-width:1023px){#receipt .rcpt{max-width:none}}
 /* Walkthrough: side-by-side cards end level, and code gets the width it needs to stay on one line. */
 .two:has(>.cmt){align-items:stretch}
 .two>.app{display:flex;flex-direction:column}
@@ -1558,8 +1559,8 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 .pl-cap{font:400 13px/1.5 var(--sans)}
 .pl-cap code{font:500 12.5px/1 var(--mono)}
 .chp-v .pl-cap{margin-top:-2px}
-/* security rows: on narrow screens the text runs under the icon, not beside it */
-@media (max-width:639px){
+/* security rows: below desktop width the text runs under the icon, not beside it */
+@media (max-width:899px){
   .vp>div{grid-template-columns:30px minmax(0,1fr);column-gap:12px;padding:22px 20px 24px}
   .vp .ic{grid-row:1;width:30px;height:30px;border-radius:8px}.vp .ic svg{width:16px;height:16px}
   .vp h3{margin:0;align-self:center}
