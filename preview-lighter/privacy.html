@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy · Dokmio</title>
+<meta name="description" content="What the Dokmio website collects when you request access, who handles it, and how to have it deleted.">
+<link rel="canonical" href="https://dokmio.pages.dev/privacy">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dokmio">
+<meta property="og:title" content="Privacy · Dokmio">
+<meta property="og:description" content="What the Dokmio website collects when you request access, who handles it, and how to have it deleted.">
+<meta property="og:url" content="https://dokmio.pages.dev/privacy">
+<meta property="og:image" content="https://dokmio.pages.dev/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dokmio: every agent change, checked before it lands. Your tests, test proof, second review, recheck.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23EFEFEC'/%3E%3Cstop offset='1' stop-color='%23D8D8D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='58' fill='url(%23b)'/%3E%3Crect x='2' y='2' width='252' height='252' rx='56' fill='none' stroke='%231C1C1F' stroke-opacity='0.10' stroke-width='4'/%3E%3Cpath fill='%239A9AA0' d='M46 44H82V212H46Z'/%3E%3Cpath fill='%233B3B40' d='M226 128L98 212V168L159 128L98 88V44Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>
+/* the same content width as the other pages, so the header capsule lines up with the logo and button */
+:root{--max:980px}
+/* the header floats as a capsule held to the page edges, as on the other pages */
+.nav{position:sticky;top:0;z-index:40;height:64px;background:none}
+.nav::before{content:"";position:absolute;inset:8px max(calc(var(--gut) - 14px),calc((100vw - var(--max)) / 2 - 18px));border-radius:999px;opacity:1}
+.nav::after{display:none}
+.nav-links a{color:var(--muted)}
+.legal{max-width:680px;padding:clamp(56px,8vw,104px) 0 clamp(64px,8vw,112px)}
+.legal h1{font:600 clamp(36px,5vw,52px)/1.05 var(--sans);letter-spacing:-.035em;color:var(--ink);margin-bottom:12px}
+.legal .upd{color:var(--muted);font-size:14px;margin-bottom:40px}
+.legal h2{font:600 19px/1.3 var(--sans);letter-spacing:-.016em;color:var(--ink);margin:40px 0 10px}
+.legal p,.legal li{font-size:16px;line-height:1.65;color:var(--ink-2)}
+.legal p+p{margin-top:12px}
+.legal ul{margin:12px 0 0;padding-left:20px;list-style:disc}
+.legal li+li{margin-top:8px}
+.legal a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
+.legal a:hover{text-decoration-color:currentColor}
+.legal b{font-weight:600;color:var(--ink)}
+</style>
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-mark" viewBox="38 44 180 168"><path fill="currentColor" fill-opacity="0.45" d="M38 44H74V212H38Z"/><path fill="currentColor" d="M218 128L90 212V168L151 128L90 88V44Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6.5h14M3 13.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html" aria-label="Dokmio home"><svg aria-hidden="true"><use href="#i-mark"/></svg>Dokmio</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="product.html">Product</a>
+      <a href="product.html#security">Security</a>
+      <a href="index.html#compare">Compare</a>
+      <a href="index.html#integrations">Integrations</a>
+      <a href="product.html#faq">FAQ</a>
+    </nav>
+    <div class="nav-act">
+      <a class="btn btn-p btn-sm" href="index.html#beta">Request access</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></summary>
+        <div class="menu-p">
+          <a href="product.html">Product</a>
+          <a href="product.html#security">Security</a>
+          <a href="index.html#compare">Compare</a>
+          <a href="index.html#integrations">Integrations</a>
+          <a href="product.html#faq">FAQ</a>
+          <a href="index.html#beta">Request access</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <article class="legal">
+      <h1>Privacy</h1>
+      <p class="upd">Last updated 4 December 2026</p>
+
+      <p>This page covers this website, dokmio.pages.dev. The Dokmio app runs on your own computer, and what it does with your code is described under <a href="product.html#security">Security</a>.</p>
+
+      <h2>What we collect</h2>
+      <p>When you request access, we store the email address you enter and the time you sent it. The form keeps nothing else.</p>
+      <p>To stop one network from sending many requests, we also keep a one-way keyed hash of your IP address with the time of each request. We never store the address itself, and these records are deleted after an hour.</p>
+
+      <h2>What we use it for</h2>
+      <p>To send you a beta invite and to write to you about the beta. We don&rsquo;t sell your email address or use it for advertising.</p>
+
+      <h2>Who else handles it</h2>
+      <ul>
+        <li><b>Cloudflare</b> hosts this website and stores beta requests in its database service. Cloudflare Turnstile checks that the form is sent by a person, using signals from your browser. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare&rsquo;s privacy policy</a>.</li>
+        <li><b>Resend</b> sends us an email for each new request, and that email contains your address. See <a href="https://resend.com/legal/privacy-policy" rel="noopener">Resend&rsquo;s privacy policy</a>.</li>
+        <li><b>Google Fonts</b> serves this website&rsquo;s fonts, so your browser sends your IP address to Google when a page loads. See <a href="https://policies.google.com/privacy" rel="noopener">Google&rsquo;s privacy policy</a>.</li>
+      </ul>
+
+      <h2>Cookies and tracking</h2>
+      <p>This website&rsquo;s own code sets no cookies and runs no analytics or advertising trackers.</p>
+
+      <h2>How long we keep it</h2>
+      <p>We delete your email address 90 days after you send it, or sooner if you ask.</p>
+
+      <h2>Your choices</h2>
+      <p>To see, correct or delete what we hold about you, email <a href="mailto:dokmio.beta@gmail.com">dokmio.beta@gmail.com</a> from the address you signed up with. We&rsquo;ll reply within 7 days.</p>
+
+      <h2>Changes</h2>
+      <p>If this page changes, the date at the top changes with it.</p>
+    </article>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="index.html"><svg aria-hidden="true"><use href="#i-mark"/></svg>Dokmio</a>
+      <p>Runs Claude Code and Codex on your tasks and checks every change before it lands.</p>
+    </div>
+    <div class="foot-cols">
+      <div><h4>Product</h4><a href="product.html#walkthrough">Walkthrough</a><a href="product.html#features">Features</a><a href="product.html#security">Security</a><a href="product.html#details">Details</a><a href="product.html#faq">FAQ</a></div>
+      <div><h4>Beta</h4><a href="index.html#beta">Request access</a></div>
+    </div>
+    <div class="foot-base"><span>© 2026 Dokmio</span><span class="fm"><a href="privacy.html" aria-current="page">Privacy</a></span></div>
+  </div>
+</footer>
+</body>
+</html>

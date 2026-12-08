@@ -1,0 +1,1915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dokmio: every agent change, checked before it lands</title>
+<meta name="description" content="Dokmio runs Claude Code, Codex, Copilot CLI and OpenCode on your own machine and checks every change before it lands: a cold review in a read-only session, tests proven to fail without the fix, mutation testing and a receipt.">
+<link rel="canonical" href="https://dokmio.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dokmio">
+<meta property="og:title" content="Dokmio: every agent change, checked before it lands">
+<meta property="og:description" content="Dokmio runs Claude Code, Codex, Copilot CLI and OpenCode on your own machine and checks every change before it lands: a cold review in a read-only session, tests proven to fail without the fix, mutation testing and a receipt.">
+<meta property="og:url" content="https://dokmio.pages.dev/">
+<meta property="og:image" content="https://dokmio.pages.dev/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dokmio: every agent change, checked before it lands. Your tests, test proof, second review, recheck.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23EFEFEC'/%3E%3Cstop offset='1' stop-color='%23D8D8D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='256' height='256' rx='58' fill='url(%23b)'/%3E%3Crect x='2' y='2' width='252' height='252' rx='56' fill='none' stroke='%231C1C1F' stroke-opacity='0.10' stroke-width='4'/%3E%3Cpath fill='%239A9AA0' d='M46 44H82V212H46Z'/%3E%3Cpath fill='%233B3B40' d='M226 128L98 212V168L159 128L98 88V44Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site.css">
+<script src="site.js"></script>
+<style>
+/* ===== Home only ===== */
+
+/* hero */
+.hero{position:relative;padding:clamp(56px,7vw,112px) 0 0}
+.hero::before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
+  background:radial-gradient(50% 36% at 50% 62%,rgba(255,255,255,.95),rgba(255,255,255,0) 100%)}
+.hero>.wrap{position:relative}
+.hero .h1{max-width:none}
+.hero .h1 span{display:block}
+@media (max-width:479px){.hero .h1 span{display:inline}}
+.hero-sub{margin-top:28px;max-width:34em}
+.hero .acts{margin-top:36px}
+.btn .film-len{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+/* the film plays in a modal; its frames are the same off-white as the dialog, so loading never shows a black box */
+.film{width:min(1120px,calc(100vw - 32px));max-width:none;max-height:none;padding:0;border:0;border-radius:16px;overflow:hidden;
+  background:#F6F6F4;color:var(--ink);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 24px 64px -12px rgba(0,0,0,.35)}
+.film::backdrop{background:rgba(14,14,16,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.film-v{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#F6F6F4}
+.film-x{position:absolute;top:10px;right:10px;z-index:1;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:var(--face);color:var(--ink);box-shadow:0 0 0 .5px var(--line-2),0 1px 2px rgba(0,0,0,.12);transition:background-color var(--t2) var(--ease),transform var(--t1) var(--ease)}
+.film-x:hover{background:var(--face-h)}
+.film-x:active{transform:scale(.94)}
+.film-x svg{width:14px;height:14px}
+html.mo .film[open]{animation:film-in var(--t3) var(--ease)}
+html.mo .film[open]::backdrop{animation:film-fade var(--t3) var(--ease)}
+@keyframes film-in{from{opacity:0;transform:scale(.96)}}
+@keyframes film-fade{from{opacity:0}}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 0;margin-top:22px;font-size:13.5px;color:var(--muted)}
+.hero-meta span{white-space:nowrap}
+.hero-meta span+span::before{content:"";display:inline-block;width:3px;height:3px;margin:0 12px;border-radius:50%;background:var(--faint);vertical-align:middle}
+@media (max-width:479px){
+  .hero .acts{flex-direction:column;align-items:stretch}
+  .hero .acts .btn{width:100%}
+  .hero-meta{flex-direction:column}
+  .hero-meta span+span::before{display:none}
+}
+.hero-fig{margin-top:clamp(56px,7vw,96px)}
+.hero-cap{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1200px;margin:20px auto 0}
+
+
+/* H: hero opens from the agent's claim */
+#hero-ww .ww-frame{box-shadow:none}
+#hero-ww .hx-sh{position:absolute;inset:0;border-radius:calc(var(--r-sheet) * var(--s));pointer-events:none;
+  box-shadow:0 0 0 .5px var(--w-line-2),0 2px 4px -1px var(--w-cast),0 40px 90px -36px var(--w-cast)}
+#hero-ww .ww-stage{transform-origin:0 0}
+html.js.mo #hero-ww:not(.hx-ready) .ww-tilt{visibility:hidden}
+.hero-cap{opacity:1;transition:opacity 600ms var(--ease)}
+html.js.mo #hero-ww.hx-core~.hero-cap{opacity:0}
+
+/* section heads */
+.sh{max-width:760px;margin-bottom:clamp(48px,5vw,72px)}
+.sh .lede{margin-top:20px}
+
+/* the four checks */
+.gd{position:relative}
+.gd svg{width:100%;height:auto;overflow:visible}
+.gd-v{display:none}
+@media (max-width:899px){.gd-h{display:none}.gd-v{display:block;max-width:400px;margin-inline:auto}}
+.gd .gl{stroke:var(--line-2);stroke-width:1}
+.gd .gk{font:500 13px var(--mono);fill:var(--ink);letter-spacing:.01em}
+.gd .gk tspan{fill:var(--muted);font-weight:400}
+.gd .chip rect{fill:var(--s1);stroke:rgba(20,20,20,.12);stroke-width:.75}
+.gd .chip text{font:500 13px var(--sans);fill:var(--ink);letter-spacing:-.01em}
+.gd .chip.hash text{font:500 13px var(--mono)}
+.gd .tag{font:400 12px var(--mono);fill:var(--muted)}
+.gd .p{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round}
+.gd .p.back{stroke:var(--amber)}
+.gd .nd{stroke:var(--bg);stroke-width:3}
+.gd .nd.ok{fill:var(--green)}
+.gd .nd.warn{fill:var(--amber)}
+.gd .why{font:400 13px var(--mono);fill:var(--amber);paint-order:stroke;stroke:var(--bg);stroke-width:8px;stroke-linejoin:round}
+.gd .arrow{fill:var(--amber)}
+html.js.mo .gd .p{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset var(--d,1400ms) cubic-bezier(.45,0,.2,1) var(--w,0ms)}
+html.js.mo .gd.in .p{stroke-dashoffset:0}
+html.js.mo .gd .nd,html.js.mo .gd .why,html.js.mo .gd .arrow,html.js.mo .gd .chip.hash{opacity:0;transition:opacity var(--t3) var(--ease) var(--w,0ms)}
+html.js.mo .gd.in .nd,html.js.mo .gd.in .why,html.js.mo .gd.in .arrow,html.js.mo .gd.in .chip.hash{opacity:1}
+.gcols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--colgap);margin-top:clamp(40px,4vw,56px);border-top:1px solid var(--line)}
+.gcols>div{padding-top:20px;min-width:0}
+.gcols h3{font:500 16px/1.35 var(--sans);letter-spacing:-.012em;margin-bottom:6px}
+.gcols p{font-size:14.5px;line-height:1.55;color:var(--muted)}
+@media (max-width:899px){.gcols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}}
+@media (max-width:479px){.gcols{grid-template-columns:minmax(0,1fr)}}
+
+/* comparison */
+.cmp{position:relative;border-top:1px solid var(--line-2)}
+.cr{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr)) minmax(0,1.25fr);column-gap:var(--colgap)}
+.cr>*{min-width:0;padding:17px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45;color:var(--muted)}
+.cr [role="rowheader"]{color:var(--ink)}
+.ch>*{padding:16px 0 14px;font:500 13px/1.4 var(--mono);letter-spacing:.01em;color:var(--muted)}
+.cr .dk{position:relative;padding-left:18px;padding-right:16px;color:var(--ink);font-weight:500}
+.cr .dk::before{content:"";position:absolute;inset:0 0 -1px;z-index:-1;background:var(--s1);box-shadow:inset .5px 0 0 var(--line-2),inset -.5px 0 0 var(--line-2)}
+.ch .dk{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.ch .dk svg{width:15px;height:14px}
+.ch .dk::before{border-radius:12px 12px 0 0;box-shadow:inset .5px .5px 0 var(--line-2),inset -.5px 0 0 var(--line-2)}
+.cr:last-child .dk::before{border-radius:0 0 12px 12px;inset:0;box-shadow:inset .5px 0 0 var(--line-2),inset -.5px -.5px 0 var(--line-2),0 14px 28px -20px rgba(20,20,30,.2)}
+.nd0{display:inline-block;width:8px;height:8px;margin-top:6px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--faint)}
+.cmp-note{display:flex;align-items:center;gap:8px;margin-top:18px;font:400 13px/1.4 var(--mono);color:var(--muted)}
+.cmp-note .nd0{margin:0}
+@media (max-width:899px){
+  .ch{display:none}
+  .cmp{border-top:0}
+  .cr{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px;padding:22px 0;border-bottom:1px solid var(--line)}
+  .cr:first-of-type{border-top:1px solid var(--line-2)}
+  .cr>*{padding:0;border:0;font-size:14px}
+  .cr [role="rowheader"]{grid-column:1/-1;order:-2;font-weight:500;font-size:15px}
+  .cr .dk{grid-column:1/-1;order:-1;padding:12px 76px 12px 14px}
+  .cr .dk::before,.cr:last-child .dk::before{inset:0;border-radius:10px;box-shadow:0 0 0 .5px var(--line-2)}
+  .cr [data-c]::before{content:attr(data-c);display:block;margin-bottom:3px;font:500 12px/1.4 var(--mono);color:var(--muted)}
+  .cr .dk[data-c]::before{content:"";display:block;margin:0}
+  .cr .dk[data-c]::after{content:attr(data-c);position:absolute;top:12px;right:14px;font:500 12px/1.45 var(--mono);color:var(--muted)}
+}
+
+/* three facts */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--colgap)}
+@media (max-width:959px){.facts{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}}
+.fact{display:flex;flex-direction:column;min-width:0;background:var(--s1);border-radius:var(--r-sheet);box-shadow:var(--shadow);overflow:hidden}
+.fact-v{position:relative;height:236px;display:flex;flex-direction:column;justify-content:center;padding:28px;border-bottom:1px solid var(--line);background:var(--s2);overflow:hidden}
+.fact-t{padding:22px 26px 26px}
+.fact-t h3{font:500 17px/1.3 var(--sans);letter-spacing:-.014em;margin-bottom:6px}
+.fact-t p{font-size:14.5px;line-height:1.55;color:var(--muted)}
+@media (min-width:640px) and (max-width:959px){
+  .facts{max-width:none}
+  .fact{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .fact-v{border-bottom:0;border-right:1px solid var(--line)}
+  .fact-t{align-self:center;padding:28px 32px}
+}
+/* plans */
+.pv{display:flex;flex-direction:column;gap:22px}
+.pv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;font-size:13px}
+.pv-row .agent{font-weight:500}
+.pv-pct{font:500 13px/1.45 var(--mono);color:var(--ink)}
+.pv-bar{grid-column:1/-1;position:relative;height:6px;border-radius:3px;background:var(--line)}
+.pv-fill{position:absolute;inset:0;border-radius:3px;background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--p))}
+.pv-fill.c{background:var(--amber)}
+.pv-mark{position:absolute;top:-5px;bottom:-5px;left:calc(var(--m) * 100%);width:1px;background:var(--ink-2)}
+.pv-sub{grid-column:1/-1;font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+/* phone */
+.fact-v.ph{align-items:center;justify-content:flex-start;padding:28px 0 0}
+.phone{width:200px;height:290px;padding:7px 7px 0;border-radius:32px 32px 0 0;background:#1C1C1F;box-shadow:0 0 0 .5px rgba(0,0,0,.5),0 20px 40px -24px rgba(0,0,0,.45)}
+.phone-s{position:relative;height:100%;border-radius:26px 26px 0 0;overflow:hidden;background:var(--w-sheet);color:var(--w-ink);font-size:12px;line-height:1.4;padding:34px 12px 0}
+.phone-s::before{content:"";position:absolute;left:50%;top:8px;width:56px;height:16px;margin-left:-28px;border-radius:9px;background:#1C1C1F}
+.ph-id{font:400 11px/1.4 var(--mono);color:var(--w-muted);margin-bottom:3px}
+.ph-t{font-size:13px;font-weight:620;letter-spacing:-.01em;line-height:1.3}
+.ph-rows{margin-top:10px;border-radius:10px;background:var(--w-card);box-shadow:0 0 0 .5px var(--w-line)}
+.ph-rows div{display:flex;align-items:center;gap:6px;padding:6px 9px}
+.ph-rows div+div{border-top:1px solid var(--w-line)}
+.ph-rows svg{width:11px;height:11px;color:var(--green)}
+.ph-rows span{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--w-muted)}
+.ph-btns{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ph-btns span{display:flex;align-items:center;justify-content:center;height:27px;border-radius:999px;font-weight:550;font-size:12px}
+.ph-btns .p{background:var(--w-btn);color:var(--w-btn-ink)}
+.ph-btns .s{background:var(--w-face);box-shadow:0 0 0 .5px var(--w-face-line)}
+/* crash */
+.log{display:flex;flex-direction:column;font:400 13px/1.45 var(--mono);color:var(--ink-2)}
+.log li{display:grid;grid-template-columns:58px 14px minmax(0,1fr);align-items:center;min-height:34px;border-bottom:1px dashed var(--line-2)}
+.log li:last-child{border-bottom:0}
+.log time{color:var(--muted);font-size:12px}
+.log .dot{margin:0}
+.log span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* hand-off */
+.ho{position:relative;overflow:hidden;border-radius:var(--r-sheet);background:var(--s1);box-shadow:var(--shadow-lg)}
+.ho-t{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--colgap);row-gap:20px;align-items:end;padding:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px) 0}
+.ho-t>div{grid-column:1/span 7}
+.ho-t .acts{grid-column:8/-1;justify-content:flex-end}
+@media (min-width:1200px){.ho-t .acts{flex-wrap:nowrap}}
+@media (max-width:559px){.ho-t .acts{flex-direction:column;align-items:stretch}.ho-t .acts .btn{width:100%}}
+.ho-t .h2{font-size:clamp(30px,1.9vw + 20px,48px)}
+.ho-t .p{margin-top:16px;max-width:36em}
+@media (max-width:1199px){.ho-t>div,.ho-t .acts{grid-column:1/-1;justify-content:flex-start}}
+.tl{position:relative;margin:clamp(40px,4vw,56px) clamp(24px,4.4vw,64px) 0;padding-bottom:clamp(32px,4vw,52px);height:150px}
+.tl-track{position:absolute;left:0;right:0;top:58px;height:1px;background:var(--line-2)}
+.tl-end{position:absolute;top:70px;font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+.tl-end.a{left:0}.tl-end.b{right:0}
+.tl-end::before{content:"";position:absolute;top:-18px;width:1px;height:12px;background:var(--line-3)}
+.tl-end.a::before{left:0}.tl-end.b::before{right:0}
+.tl-m{position:absolute;top:0;left:calc(var(--x) * 100%);display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.tl-m time{font:500 13px/1.4 var(--mono);color:var(--ink)}
+.tl-m span{font-size:13px;color:var(--muted);margin-top:2px}
+.tl-m i{position:absolute;top:53px;width:11px;height:11px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--s1)}
+.tl-m[data-v="warn"] i{background:var(--amber)}
+.tl-m[data-v="ok"] i{background:var(--green)}
+.tl-m[data-v="warn"] time{color:var(--amber)}
+@media (max-width:959px){
+  .tl{height:auto;padding-left:22px}
+  .tl-track{left:5px;right:auto;top:6px;bottom:clamp(32px,4vw,52px);width:1px;height:auto}
+  .tl-end{position:relative;top:auto;display:block;padding:0 0 18px}
+  .tl-end.b{right:auto;padding:4px 0 0}
+  .tl-end::before{display:none}
+  .tl-m{position:relative;left:auto;transform:none;align-items:flex-start;text-align:left;padding:0 0 18px}
+  .tl-m i{left:-22px;top:4px}
+}
+
+/* close */
+.close{display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px}
+.close .small{max-width:32em}
+.close .acts{justify-content:center}
+</style>
+
+<style id="h-layout">
+/* H: compact layout. Narrower column and less air between sections; type sizes unchanged. */
+:root{--max:1080px;--sec:clamp(72px,7vw,120px)}
+.ww{max-width:1080px}
+.hero-cap{max-width:1080px}
+.hero{padding-top:clamp(48px,5.6vw,88px)}
+.hero-sub{margin-top:24px}
+.hero .acts{margin-top:30px}
+.hero-meta{margin-top:18px}
+.hero-fig{margin-top:clamp(44px,5vw,72px)}
+.sh{margin-bottom:clamp(32px,3.4vw,48px)}
+.sub{margin-top:clamp(56px,6vw,96px)}
+.gcols{margin-top:clamp(32px,3.4vw,48px)}
+.walk{padding-top:clamp(32px,4vw,56px)}
+.foot-cols{grid-column:8/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:899px){.foot-cols{grid-column:1/-1}}
+@media (max-width:479px){.foot-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* code in the narrower walkthrough panels wraps instead of clipping */
+.app .ww-code{min-width:0}.app .sk .strike{top:10.5px}.app .ww-code .ln{height:auto;min-height:21px;align-items:start}.app .ww-code .ln code{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* hand-off card: headline runs the full width; the line under it and the buttons share one row */
+.ho-t>div:not(.acts){display:contents}
+.ho-t .h2{grid-column:1/-1;max-width:none}
+.ho-t .p{grid-column:1/span 6;margin-top:0}
+.ho-t .acts{grid-column:7/-1;justify-content:flex-end;align-self:center;flex-wrap:nowrap}
+@media (max-width:1199px){.ho-t .p,.ho-t .acts{grid-column:1/-1;justify-content:flex-start}}
+
+/* beta request */
+.beta{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--colgap);row-gap:28px;align-items:center}
+.beta-t{grid-column:1/span 6}
+.beta-t .h2{font-size:clamp(30px,1.9vw + 20px,48px)}
+.beta-t .p{margin-top:14px;max-width:30em;color:var(--muted);line-height:1.55}
+.beta-r{grid-column:8/-1;display:flex;flex-direction:column;gap:14px}
+.beta-f{display:flex;gap:8px;padding:5px;border-radius:999px;background:var(--s1);box-shadow:0 0 0 .5px var(--line-3),inset 0 1px 2px rgba(0,0,0,.04);
+  transition:box-shadow var(--t2) var(--ease)}
+.beta-f:focus-within{box-shadow:0 0 0 1px var(--ink),0 0 0 4px rgba(23,23,26,.08)}
+.beta-f input{flex:1;min-width:0;height:44px;padding:0 0 0 16px;border:0;background:none;font:400 15.5px/1 var(--sans);color:var(--ink);outline:none}
+.beta-f input::placeholder{color:var(--faint)}
+.beta-f .btn{height:44px;flex:none}
+.beta-r .small{padding-inline:16px}
+.beta-r .small code{font:500 13px/1 var(--mono);color:var(--ink)}
+.beta-ok{display:none;align-items:center;gap:10px;min-height:54px;padding:0 18px;border-radius:999px;background:var(--green-t);color:var(--green);font-weight:500}
+.beta-ok svg{width:16px;height:16px;flex:none}
+.beta.sent .beta-f{display:none}
+.beta.sent .beta-ok{display:flex}
+@media (max-width:899px){.beta-t,.beta-r{grid-column:1/-1}}
+@media (max-width:479px){
+  .beta-f{flex-direction:column;border-radius:var(--r-card);padding:6px}
+  .beta-f input{flex:none;height:46px;padding-left:12px}
+  .beta-f .btn{width:100%}
+  .beta-r .small{padding-inline:4px}
+  .beta-ok{border-radius:var(--r-card);padding:14px 16px}
+}
+</style>
+
+<style id="h-read">
+/* H: readability. Grey text darker, status colours deep enough for small type. */
+:root{--muted:#4A4A51;--faint:#77777E;--ink-2:#2B2B30;--w-muted:#4E5058;--w-faint:#55575F;
+  --green:#1E6A41;--amber:#80500E;--red:#A1311F;--w-add-sign:#1E6A41}
+.tt-m{color:#75757C}
+.lede,.p{color:var(--muted)}
+
+/* hero window keeps its full size: it may run wider than the text column */
+@media (min-width:1300px){.hero-fig .ww{width:1200px;max-width:none;margin-left:-60px}}
+
+/* walkthrough: the visual sits right under its caption; the stage is as tall as the tallest visual */
+.wk-view{gap:18px}
+.wk-ds{min-height:3.2em}
+.wk-ds>p{font-size:16px;color:var(--ink-2)}
+.wk-dp{display:grid;height:auto}
+.wk-dp>.dp{position:relative;inset:auto;grid-area:1/1;justify-content:flex-start}
+.wk-txt p{font-size:16px;color:var(--ink-2)}
+.wk-steps>li{row-gap:16px;padding:28px 0 32px}
+.wk-dp .two:has(.ww-code){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.wk-dp .ww-code .ln{font-size:12.5px}
+.app .ww-code .ln code{padding-left:4ch;text-indent:-4ch}
+.wk-dp .fin{align-items:start;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+.wk-dp .fin .rcpt-row .rcpt-m:not(:empty){grid-column:1/-1;grid-row:2;margin-top:-2px}
+.wk-dp .log .t{white-space:normal}
+
+/* feature rows on Product: one idea each, so less air between them */
+#proof,#review,#landing,#control,#teams,#phone,#memory,#crash{padding-block:clamp(56px,5.4vw,80px)}
+
+/* diagram labels: SVG text was drawn at about 11px */
+.lg text{font-size:13.5px}
+.gd .why{font-size:14px!important}
+.gd .gk{font-size:14px!important}
+
+/* value panels: team framing on Home, security on Product */
+.vp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:var(--r-card);background:var(--s1);box-shadow:var(--shadow);overflow:hidden}
+.vp>div{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:16px;align-content:start;padding:clamp(24px,2.6vw,34px);min-width:0}
+.vp>div:nth-child(2n){border-left:1px solid var(--line)}
+.vp>div:nth-child(n+3){border-top:1px solid var(--line)}
+.vp .ic{grid-row:1/span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--s3);color:var(--ink)}
+.vp .ic svg{width:18px;height:18px}
+.vp h3{margin:7px 0 8px;font:600 17px/1.3 var(--sans);letter-spacing:-.016em;color:var(--ink)}
+.vp p{font-size:15.5px;line-height:1.6;color:var(--muted);text-wrap:pretty}
+.vp p code{font:500 13.5px/1 var(--mono);color:var(--ink)}
+#security .sh .lede{margin-top:16px}
+.vp-more{margin-top:20px}
+.vp-more a{display:inline-flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-3);padding-bottom:2px;transition:border-color var(--t2) var(--ease)}
+.vp-more a:hover{border-color:var(--ink)}
+.vp-more svg{width:14px;height:14px}
+@media (max-width:767px){
+  .vp{grid-template-columns:minmax(0,1fr)}
+  .vp>div:nth-child(2n){border-left:0}
+  .vp>div+div{border-top:1px solid var(--line)}
+}
+@media (max-width:479px){
+  .vp>div{grid-template-columns:30px minmax(0,1fr);column-gap:12px;padding:22px 20px 24px}
+  .vp .ic{grid-row:1;width:30px;height:30px;border-radius:8px}.vp .ic svg{width:16px;height:16px}
+  .vp h3{margin:0;align-self:center}
+  .vp p{grid-column:1/-1;margin-top:10px}
+}
+</style>
+
+<style id="i-color">
+/* I: compact (about 10% under H) and one accent. Body text sizes are unchanged. */
+:root{
+  --max:980px;
+  --sec:clamp(44px,4.4vw,64px);
+  --gap-h:clamp(28px,2.8vw,40px);
+  --fs-h1:clamp(38px,3.75vw + 22px,76px);
+  --fs-h2:clamp(29px,1.95vw + 20px,46px);
+  /* accent: the Liquid Indigo hue (268), with Aurora (295) and Tide (215) only inside gradients */
+  --acc:oklch(.5 .17 270);
+  --acc-ink:oklch(.46 .16 270);
+  --acc-soft:oklch(.5 .17 270 / .08);
+  --acc-line:oklch(.5 .17 270 / .22);
+  --bg:#F6F6F8;--s2:#FAFAFB;--s3:#EEEEF2;--glass:rgba(246,246,248,.8);
+  --w-cast:oklch(.32 .08 272 / .22);
+  --btn:oklch(.47 .17 272);
+  --btn-h:oklch(.42 .17 272);
+  --btn-edge:oklch(.3 .14 272 / .9);
+  --btn-sheen:rgba(255,255,255,.2);
+  --shadow-lg:0 0 0 .5px rgba(20,20,60,.08),0 2px 4px -2px rgba(20,20,60,.08),0 40px 80px -40px oklch(.35 .12 270 / .32);
+}
+.ww{max-width:980px}
+.hero-cap{max-width:980px}
+.hero{padding-top:clamp(40px,4.6vw,72px)}
+.hero-sub{margin-top:20px}
+.hero .acts{margin-top:26px}
+.hero-fig{margin-top:clamp(40px,4.4vw,64px)}
+.sh{margin-bottom:var(--gap-h)}
+.sh .lede{margin-top:14px}
+.sub{margin-top:clamp(48px,5vw,80px)}
+.gcols{margin-top:clamp(28px,3vw,42px)}
+#proof,#review,#landing,#control,#teams,#phone,#memory,#crash{padding-block:var(--sec)}
+.hero-fig .ww{width:auto;max-width:980px;margin-left:0}
+@media (min-width:1200px){.hero-fig .ww{width:1140px;max-width:none;margin-left:-80px}}
+
+/* primary actions carry the accent; the direction switcher stays ink */
+.btn-p{box-shadow:0 0 0 .5px var(--btn-edge),0 1px 2px oklch(.3 .14 272 / .3),inset 0 .5px 0 rgba(255,255,255,.28)}
+.dirs a[aria-current="page"]{background:#1B1B1F;color:#FAFAF8}
+:focus-visible{outline-color:var(--acc)}
+
+/* hero: a soft aurora behind the window, fading out before the page edges */
+.hero{isolation:isolate;overflow-x:clip}
+.hero::before{content:"";position:absolute;z-index:-1;left:50%;top:clamp(300px,30vw,440px);width:min(1500px,130vw);height:900px;transform:translateX(-50%);pointer-events:none;
+  background:
+    radial-gradient(22% 34% at 9% 38%,oklch(.74 .13 272 / .75),transparent 70%),
+    radial-gradient(22% 34% at 91% 34%,oklch(.76 .12 300 / .7),transparent 70%),
+    radial-gradient(44% 20% at 50% 13%,oklch(.82 .09 285 / .6),transparent 72%),
+    radial-gradient(22% 28% at 14% 80%,oklch(.82 .09 215 / .65),transparent 72%),
+    radial-gradient(22% 28% at 86% 82%,oklch(.88 .07 60 / .6),transparent 72%);
+  filter:blur(28px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 62%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 62%,transparent 100%)}
+#hero-ww .hx-sh{box-shadow:0 0 0 .5px oklch(.4 .05 272 / .16),0 2px 4px -1px oklch(.3 .08 272 / .12),0 50px 100px -40px oklch(.38 .14 275 / .45)}
+.hero .tt-m{color:oklch(.56 .045 272)}
+
+/* product page header gets the same light, quieter */
+#walkthrough{isolation:isolate}
+body:has(#walkthrough) .hero::before{top:-260px;left:auto;right:-300px;width:min(1000px,80vw);height:600px;transform:none;filter:blur(10px);
+  background:radial-gradient(50% 50% at 62% 42%,oklch(.86 .07 280 / .75),transparent 72%),radial-gradient(36% 40% at 34% 64%,oklch(.88 .06 215 / .55),transparent 72%);
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 92%);mask-image:linear-gradient(180deg,#000 55%,transparent 92%)}
+.walk{padding-top:0}
+/* walkthrough: content starts a fixed step under the section nav instead of floating mid-screen */
+.walk.pinned .wk-stage{align-items:flex-start;padding-top:var(--gap-h)}
+.wk-pg{display:none}
+
+/* section nav, walkthrough times and list markers take the accent */
+.sbar-in a.on{color:var(--acc-ink)}
+.wk-tm{color:var(--acc-ink)}
+.facts li::before{background:var(--acc);opacity:.7}
+
+/* compare: the Dokmio column is lit by the accent */
+.cr .dk::before{background:linear-gradient(180deg,oklch(.99 .01 272),#fff 40%);box-shadow:inset .5px 0 0 var(--acc-line),inset -.5px 0 0 var(--acc-line)}
+.ch .dk::before{background:linear-gradient(180deg,oklch(.96 .03 272),oklch(.99 .01 272));box-shadow:inset .5px .5px 0 var(--acc-line),inset -.5px 0 0 var(--acc-line),inset 0 2px 0 var(--acc)}
+.cr:last-child .dk::before{background:#fff;box-shadow:inset .5px 0 0 var(--acc-line),inset -.5px -.5px 0 var(--acc-line),0 18px 32px -20px oklch(.4 .14 272 / .35)}
+.ch .dk{color:var(--acc-ink)}
+@media (max-width:767px){.cr .dk::before,.cr:last-child .dk::before{background:linear-gradient(180deg,oklch(.97 .025 272),#fff);box-shadow:0 0 0 .5px var(--acc-line)}}
+
+/* value and security panels: icon tiles in the accent */
+.vp .ic{background:linear-gradient(145deg,oklch(.95 .035 272),oklch(.95 .03 300));color:var(--acc-ink);box-shadow:inset 0 0 0 .5px var(--acc-line)}
+.vp-more a{color:var(--acc-ink);border-color:var(--acc-line)}
+.vp-more a:hover{border-color:var(--acc-ink)}
+
+/* the closing card on Home: a thin accent edge and a wash in the corner */
+.ho{background:radial-gradient(60% 90% at 100% 0,oklch(.95 .04 285 / .9),transparent 70%),radial-gradient(50% 80% at 0 100%,oklch(.96 .03 215 / .8),transparent 70%),#fff}
+.ho .tl-track{background:linear-gradient(90deg,var(--line-3),var(--acc-line))}
+
+/* details: label over value, three across, so no column sits half empty */
+.dt{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(24px,3vw,40px)}
+.dt>div{display:block;padding:20px 0 24px}
+.dt h3{margin:0 0 8px;line-height:1.5}
+@media (max-width:899px){.dt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:559px){.dt{grid-template-columns:minmax(0,1fr)}.dt>div{padding:18px 0 20px}}
+
+/* questions: heading above the list, list at full width */
+.faq-w{display:block}
+.faq-w .h2{margin-bottom:var(--gap-h)}
+.faq-l{max-width:none}
+
+/* beta request: one dark card that closes each page */
+.beta-t{grid-column:1/span 7}
+.beta-r{grid-column:8/-1}
+@media (max-width:899px){.beta-t,.beta-r{grid-column:1/-1}}
+#beta .wrap>.beta{position:relative;isolation:isolate;overflow:hidden;padding:clamp(32px,4vw,52px);border-radius:var(--r-sheet);
+  background:
+    radial-gradient(70% 120% at 100% 0,oklch(.42 .16 285 / .9),transparent 60%),
+    radial-gradient(60% 110% at 0 100%,oklch(.4 .1 225 / .7),transparent 65%),
+    linear-gradient(135deg,oklch(.22 .03 272),oklch(.26 .06 275));
+  box-shadow:0 0 0 .5px rgba(0,0,0,.2),inset 0 .5px 0 rgba(255,255,255,.12),0 40px 80px -44px oklch(.3 .14 272 / .6)}
+#beta .beta-t .h2{color:#fff}
+#beta .beta-t .p{color:rgba(255,255,255,.78)}
+#beta .beta-r .small{color:rgba(255,255,255,.7)}
+#beta .beta-r .small code{color:#fff}
+#beta .beta-f{background:rgba(255,255,255,.96);box-shadow:0 0 0 .5px rgba(255,255,255,.4),0 8px 24px -10px rgba(0,0,0,.4)}
+#beta .beta-f:focus-within{box-shadow:0 0 0 2px oklch(.75 .12 272),0 8px 24px -10px rgba(0,0,0,.4)}
+#beta .beta-ok{background:rgba(255,255,255,.95)}
+#beta.sec{border-top:0}
+@media (max-width:479px){#beta .wrap>.beta{padding:26px 20px;border-radius:var(--r-card)}}
+</style>
+
+<style id="j-glass">
+/* J: the Liquid Graphite material from the Dokmio app. Light only. */
+:root{
+  --bh:255;
+  --bg:oklch(.968 .006 255);--s2:oklch(.985 .004 255);--s3:oklch(.94 .008 255);
+  --line:oklch(.3 .02 255 / .09);--line-2:oklch(.3 .02 255 / .14);--line-3:oklch(.3 .02 255 / .24);
+  /* the logo: graphite ink, stem grey; no extra hue for actions */
+  --acc:oklch(.32 .02 255);--acc-ink:oklch(.3 .02 255);--acc-soft:oklch(.5 .03 255 / .06);--acc-line:oklch(.4 .03 255 / .16);
+  --btn:oklch(.255 .012 255);--btn-h:oklch(.31 .014 255);--btn-edge:oklch(.18 .01 255 / .85);--btn-sheen:rgba(255,255,255,.16);
+  /* glass */
+  --g-card:oklch(.995 .003 255 / .6);
+  --g-card-2:oklch(.995 .003 255 / .74);
+  --g-nav:oklch(.985 .005 255 / .62);
+  --g-ctl:oklch(1 0 0 / .62);
+  --rim-top:oklch(1 0 0 / .95);--rim-bot:oklch(1 0 0 / .45);--rim-shade:oklch(.3 .03 255 / .13);
+  --g-blur:blur(26px) saturate(1.7);
+  --sheen:linear-gradient(160deg,oklch(1 0 0 / .5),oklch(1 0 0 / 0) 42%);
+  --g-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 1px 2px oklch(.3 .03 255 / .05),0 22px 48px -30px oklch(.32 .05 255 / .32);
+  --shadow:var(--g-shadow);
+  --shadow-lg:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 2px 4px -2px oklch(.3 .03 255 / .08),0 40px 80px -42px oklch(.32 .06 255 / .4);
+  --glass:var(--g-nav);
+  --face:var(--g-ctl);--face-h:oklch(1 0 0 / .85);
+  --w-cast:oklch(.32 .05 255 / .26);
+}
+body{background:var(--bg)}
+
+/* the backdrop: four soft fields that stay put while the glass scrolls over them */
+body::before{content:"";position:fixed;inset:-10vh -10vw;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(38% 42% at 10% 16%,oklch(.86 .07 250 / .8),transparent 70%),
+    radial-gradient(34% 40% at 90% 24%,oklch(.88 .065 290 / .75),transparent 70%),
+    radial-gradient(36% 40% at 20% 88%,oklch(.9 .06 215 / .75),transparent 72%),
+    radial-gradient(32% 36% at 86% 86%,oklch(.94 .045 75 / .65),transparent 72%),
+    var(--bg)}
+@media (prefers-reduced-motion:no-preference){
+  body::before{animation:j-drift 48s ease-in-out infinite alternate}
+  @keyframes j-drift{to{transform:translate3d(2.5vw,-2vh,0) scale(1.04)}}
+}
+.hero::before{display:none}
+.sec+.sec{border-top-color:transparent}
+
+/* soft fields that scroll with the glass cards, so the frosting has something to bend */
+/* every field stays inside its box (centre plus radius under 100%), so no edge ever shows */
+#value::before,#local::before,#next::before,#security::before,#details::before,#faq::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:14%;bottom:0;pointer-events:none}
+#value::before,#security::before{background:radial-gradient(24% 30% at 18% 34%,oklch(.84 .08 250 / .6),transparent 100%),radial-gradient(22% 28% at 82% 68%,oklch(.86 .075 290 / .55),transparent 100%)}
+#local::before,#details::before{background:radial-gradient(22% 30% at 82% 34%,oklch(.87 .07 215 / .6),transparent 100%),radial-gradient(24% 28% at 18% 68%,oklch(.85 .07 255 / .5),transparent 100%)}
+#next::before,#faq::before{background:radial-gradient(24% 30% at 82% 34%,oklch(.86 .075 290 / .55),transparent 100%),radial-gradient(22% 28% at 18% 68%,oklch(.89 .06 215 / .55),transparent 100%)}
+#beta.sec{border-top:0}
+
+/* header: a floating glass capsule once the page moves */
+.nav{view-transition-name:none}
+.nav::before{inset:8px max(calc(var(--gut) - 14px),calc((100vw - var(--max)) / 2 - 18px));border-radius:999px;background:var(--g-nav);
+  box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 10px 28px -16px oklch(.3 .04 255 / .3);
+  -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
+.nav::after{display:none}
+.nav-links a[aria-current="page"]{background:var(--g-ctl);box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top)}
+
+/* buttons: graphite ink with a lit top; secondary is clear glass. A soft light follows the pointer. */
+.btn-p,.btn-s{--mx:50%;--my:-60%}
+.btn-p{background-color:var(--btn);
+  background-image:radial-gradient(90px circle at var(--mx) var(--my),rgba(255,255,255,var(--lit,0)),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,0) 55%);
+  box-shadow:0 0 0 .5px var(--btn-edge),inset 0 .5px 0 rgba(255,255,255,.32),0 1px 2px oklch(.2 .02 255 / .28),0 8px 18px -10px oklch(.2 .03 255 / .5)}
+.btn-p:hover{--lit:.14}
+.btn-s{background:radial-gradient(90px circle at var(--mx) var(--my),rgba(255,255,255,var(--lit,0)),transparent 70%),var(--g-ctl);
+  -webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 2px 6px -2px oklch(.3 .03 255 / .14)}
+.btn-s:hover{--lit:.9;background:radial-gradient(90px circle at var(--mx) var(--my),rgba(255,255,255,var(--lit,0)),transparent 70%),oklch(1 0 0 / .78);
+  box-shadow:0 0 0 .5px var(--line-3),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 2px 6px -2px oklch(.3 .03 255 / .16)}
+.cmd{background:var(--g-ctl);box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top)}
+:focus-visible{outline-color:var(--ink)}
+
+/* glass cards: frosted, rim lit, the backdrop shows through */
+.card,.tile,.vp,.ho{background:var(--sheen),var(--g-card);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow)}
+.tile-vis{background:oklch(.97 .006 255 / .55);border-bottom-color:var(--line)}
+.vp .ic{background:linear-gradient(150deg,oklch(.93 .035 250),oklch(.94 .03 290) 55%,oklch(.95 .03 215));color:var(--ink);
+  box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top)}
+.vp-more a{color:var(--ink);border-color:var(--line-3)}
+.vp-more a:hover{border-color:var(--ink)}
+.ho{background:var(--sheen),radial-gradient(60% 90% at 100% 0,oklch(.92 .045 285 / .55),transparent 70%),radial-gradient(50% 80% at 0 100%,oklch(.93 .045 215 / .5),transparent 70%),var(--g-card)}
+.ho .tl-track{background:var(--line-3)}
+.tl-m i{box-shadow:0 0 0 4px oklch(.99 .003 255)}
+
+/* hero: the app window floats on the same fields, its sidebar is glass like the real app */
+.hero .tt-m{color:oklch(.56 .025 255)}
+.hero-fig{position:relative}
+.hero-fig::before{content:"";position:absolute;z-index:-1;inset:-12% -8% -14%;pointer-events:none;filter:blur(30px);
+  background:radial-gradient(30% 46% at 6% 40%,oklch(.84 .07 250 / .75),transparent 70%),radial-gradient(30% 46% at 95% 36%,oklch(.87 .065 290 / .75),transparent 70%),radial-gradient(40% 30% at 30% 96%,oklch(.89 .06 215 / .6),transparent 72%)}
+.ww-frame{background:oklch(.97 .006 255 / .5);-webkit-backdrop-filter:blur(34px) saturate(1.8);backdrop-filter:blur(34px) saturate(1.8)}
+.ww-side{background:oklch(.99 .004 255 / .32)}
+#hero-ww .hx-sh{box-shadow:0 0 0 .5px oklch(.3 .03 255 / .16),0 2px 4px -1px oklch(.3 .04 255 / .12),0 50px 100px -42px oklch(.3 .06 255 / .42)}
+body:has(#walkthrough) .hero-fig::before{display:none}
+
+/* product: section nav is glass with a lit thumb; walkthrough time in ink */
+.sbar::before{background:var(--g-nav);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
+.sbar::after{background:oklch(1 0 0 / .7);box-shadow:0 1px 0 var(--line)}
+.sbar-in a.on{color:var(--ink)}
+.wk-tm{color:var(--muted)}
+.facts li::before{background:var(--ink);opacity:.45}
+
+/* compare: the Dokmio column is a glass slab */
+.cr .dk::before{background:var(--g-card-2);box-shadow:inset .5px 0 0 var(--rim-shade),inset -.5px 0 0 var(--rim-shade)}
+.ch .dk::before{background:linear-gradient(180deg,oklch(.93 .035 250 / .7),var(--g-card-2));box-shadow:inset .5px .5px 0 var(--rim-shade),inset -.5px 0 0 var(--rim-shade),inset 0 1px 0 var(--rim-top)}
+.cr:last-child .dk::before{background:var(--g-card-2);box-shadow:inset .5px 0 0 var(--rim-shade),inset -.5px -.5px 0 var(--rim-shade),0 22px 40px -26px oklch(.32 .05 255 / .38)}
+.ch .dk{color:var(--ink)}
+.cmp{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:767px){.cr .dk::before,.cr:last-child .dk::before{background:var(--g-card-2);box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top)}}
+
+/* details and questions sit on one glass sheet each */
+.dt,.faq-l{border-top:0;border-radius:var(--r-sheet);background:var(--sheen),var(--g-card);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow);padding:6px clamp(20px,2.6vw,32px)}
+.dt>div{border-bottom-color:var(--line)}
+.faq-l details:last-child{border-bottom:0}
+@media (min-width:900px){.dt>div:nth-last-child(-n+3){border-bottom:0}}
+@media (min-width:560px) and (max-width:899px){.dt>div:nth-last-child(-n+2){border-bottom:0}}
+@media (max-width:559px){.dt>div:last-child{border-bottom:0}}
+
+/* beta request: a light glass card on its own fields, ink type */
+#beta .wrap>.beta{background:
+    radial-gradient(60% 110% at 100% 0,oklch(.88 .06 290 / .65),transparent 65%),
+    radial-gradient(55% 100% at 0 100%,oklch(.89 .055 215 / .6),transparent 65%),
+    radial-gradient(50% 80% at 40% 20%,oklch(.9 .05 250 / .45),transparent 70%),
+    var(--g-card);
+  -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--shadow-lg)}
+#beta .beta-t .h2{color:var(--ink)}
+#beta .beta-t .p{color:var(--ink-2)}
+#beta .beta-r .small{color:var(--muted)}
+#beta .beta-r .small code{color:var(--ink)}
+#beta .beta-f{background:oklch(1 0 0 / .8);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),0 8px 24px -14px oklch(.3 .05 255 / .35)}
+#beta .beta-f:focus-within{box-shadow:0 0 0 1px var(--ink),0 0 0 4px oklch(.3 .02 255 / .1),0 8px 24px -14px oklch(.3 .05 255 / .35)}
+#beta .beta-ok{background:oklch(1 0 0 / .85)}
+
+/* no blur available or reduce transparency: frosted becomes solid */
+@media (prefers-reduced-transparency:reduce){:root{--g-card:oklch(.99 .003 255);--g-card-2:#fff;--g-nav:oklch(.975 .005 255 / .97);--g-ctl:#fff}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--g-card:oklch(.99 .003 255 / .94);--g-card-2:#fff;--g-nav:oklch(.975 .005 255 / .96)}}
+</style>
+<script id="j-light">
+/* pointer light on glass buttons, as in the app */
+addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.btn-p,.btn-s');if(!b)return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',(e.clientX-r.left)+'px');b.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+</script>
+
+<style id="k-liquid">
+/* K: J held to one column, and more liquid. Light only. */
+:root{
+  --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 20.5%,1.043 24.5%,1.035 28.4%,1.007 41%,.998 55%,1);
+  --gel:linear(0,.012,.05 2%,.2 5%,.86 14%,1.06 20%,1.09 24%,1.05 30%,.99 42%,1.005 56%,1);
+  --g-card:oklch(.995 .003 255 / .52);
+  --g-card-2:oklch(.995 .003 255 / .7);
+  --g-blur:blur(28px) saturate(1.9) brightness(1.03);
+  --r-card:18px;--r-sheet:26px;
+}
+
+/* one column: the hero window lines up with the headline and every section below it */
+.hero-fig .ww,.hero-fig .ww{width:100%;max-width:var(--max);margin-left:0;margin-right:0}
+@media (min-width:1200px){.hero-fig .ww{width:100%;max-width:var(--max);margin-left:0}}
+
+/* the backdrop: slow liquid shapes that drift and change shape behind the glass */
+.lq{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;filter:blur(46px) saturate(1.15)}
+.lq i{position:absolute;display:block;width:var(--w);aspect-ratio:1;left:var(--x);top:var(--y);background:var(--c);opacity:.62;
+  border-radius:42% 58% 63% 37% / 41% 44% 56% 59%}
+.lq i:nth-child(1){--w:min(46vw,640px);--x:-8vw;--y:-6vh;--c:oklch(.86 .075 250)}
+.lq i:nth-child(2){--w:min(40vw,560px);--x:66vw;--y:4vh;--c:oklch(.88 .07 292)}
+.lq i:nth-child(3){--w:min(42vw,580px);--x:8vw;--y:58vh;--c:oklch(.9 .065 212)}
+.lq i:nth-child(4){--w:min(34vw,460px);--x:70vw;--y:62vh;--c:oklch(.94 .045 78)}
+.lq i:nth-child(5){--w:min(26vw,360px);--x:40vw;--y:30vh;--c:oklch(.92 .04 255);opacity:.45}
+@media (prefers-reduced-motion:no-preference){
+  .lq i{animation:k-morph 26s ease-in-out infinite alternate,k-float 34s ease-in-out infinite alternate}
+  .lq i:nth-child(2){animation-duration:31s,40s;animation-delay:-9s,-14s}
+  .lq i:nth-child(3){animation-duration:29s,37s;animation-delay:-17s,-6s}
+  .lq i:nth-child(4){animation-duration:35s,44s;animation-delay:-4s,-22s}
+  .lq i:nth-child(5){animation-duration:23s,30s;animation-delay:-12s,-3s}
+  @keyframes k-morph{
+    0%{border-radius:42% 58% 63% 37% / 41% 44% 56% 59%}
+    50%{border-radius:61% 39% 44% 56% / 55% 62% 38% 45%}
+    100%{border-radius:37% 63% 52% 48% / 62% 37% 63% 38%}}
+  @keyframes k-float{
+    0%{transform:translate3d(0,0,0) rotate(0) scale(1)}
+    100%{transform:translate3d(6vw,5vh,0) rotate(28deg) scale(1.12)}}
+}
+body::before{background:var(--bg);animation:none}
+
+/* glass: a lit rim that catches light at the top left and bottom right, like the app's edges */
+.card,.tile,.vp,.ho,.dt,.faq-l,#beta .wrap>.beta,.cmd{position:relative}
+.card::after,.tile::after,.vp::after,.ho::after,.dt::after,.faq-l::after,#beta .wrap>.beta::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;padding:1px;
+  background:linear-gradient(140deg,oklch(1 0 0 / .95),oklch(1 0 0 / .25) 28%,oklch(1 0 0 / 0) 50%,oklch(1 0 0 / .2) 72%,oklch(1 0 0 / .8));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.card,.tile,.vp,.ho,.dt,.faq-l{box-shadow:0 0 0 .5px var(--rim-shade),inset 0 0 28px -8px oklch(1 0 0 / .7),0 1px 2px oklch(.3 .03 255 / .05),0 26px 56px -34px oklch(.32 .06 255 / .36)}
+.tile-vis{background:oklch(.98 .005 255 / .4)}
+#beta .wrap>.beta{border-radius:var(--r-sheet)}
+
+/* a light that follows the pointer across glass */
+.card,.tile,.vp,.ho,.dt,.faq-l,#beta .wrap>.beta{--mx:50%;--my:-40%}
+.card::before,.tile::before,.vp::before,.ho::before,.dt::before,.faq-l::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(420px circle at var(--mx) var(--my),oklch(1 0 0 / .55),transparent 60%);opacity:0;transition:opacity var(--t3) var(--ease)}
+.vp>*,.dt>*,.faq-l>*,.tile>*,.ho>*{position:relative;z-index:1}
+@media (hover:hover){.card:hover::before,.tile:hover::before,.vp:hover::before,.ho:hover::before,.dt:hover::before,.faq-l:hover::before{opacity:1}}
+
+/* header: refracting glass capsule; the current page sits in a gel thumb that slides between links */
+html.lens .nav::before{-webkit-backdrop-filter:url(#k-lens) blur(14px) saturate(1.9) brightness(1.04);backdrop-filter:url(#k-lens) blur(14px) saturate(1.9) brightness(1.04)}
+html.lens .btn-s,html.lens .sbar::before{backdrop-filter:url(#k-lens) blur(12px) saturate(1.8)}
+.nav-links{position:relative}
+.nav-links .k-th{position:absolute;left:0;top:50%;height:34px;margin-top:-17px;border-radius:999px;pointer-events:none;
+  background:radial-gradient(60px circle at 50% 0,oklch(1 0 0 / .9),transparent 70%),oklch(1 0 0 / .62);
+  box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 4px 12px -6px oklch(.3 .04 255 / .3);
+  transition:transform var(--t4) var(--gel),width var(--t4) var(--gel),opacity var(--t2) var(--ease);opacity:0}
+.nav-links.has .k-th{opacity:1}
+.nav-links a{z-index:1}
+.nav-links a[aria-current="page"]{background:transparent;box-shadow:none}
+.nav-links.has a[aria-current="page"]{color:var(--ink)}
+
+/* presses give like gel */
+.btn{transition:transform var(--t4) var(--spring),background-color var(--t2) var(--ease),box-shadow var(--t2) var(--ease),color var(--t2) var(--ease)}
+.btn:active{transform:scale(.95);transition-duration:var(--t1)}
+.sbar-th{transition-timing-function:var(--gel)!important}
+
+@media (prefers-reduced-transparency:reduce){.lq{display:none}}
+</style>
+
+<style id="l-soft">
+/* L: the section bar matches the header, and the background is softer. Light only. */
+
+/* softer background: lighter, greyer shapes behind the glass */
+.lq{filter:blur(56px) saturate(.9)}
+.lq i{opacity:.34}
+.lq i:nth-child(1){--c:oklch(.9 .045 250)}
+.lq i:nth-child(2){--c:oklch(.91 .04 292)}
+.lq i:nth-child(3){--c:oklch(.92 .038 212)}
+.lq i:nth-child(4){--c:oklch(.95 .03 78)}
+.lq i:nth-child(5){--c:oklch(.93 .025 255);opacity:.24}
+#value::before,#local::before,#next::before,#security::before,#details::before,#faq::before{opacity:.4}
+.hero-fig::before{opacity:.5}
+
+/* section bar: the same floating glass capsule as the header, held to the same edges */
+.sbar{top:60px;height:56px}
+.sbar::before{inset:4px max(calc(var(--gut) - 14px),calc((100vw - var(--max)) / 2 - 18px));border-radius:999px;background:var(--g-nav);
+  box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 10px 28px -16px oklch(.3 .04 255 / .3);
+  -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
+html.lens .sbar::before{-webkit-backdrop-filter:url(#k-lens) blur(14px) saturate(1.9) brightness(1.04);backdrop-filter:url(#k-lens) blur(14px) saturate(1.9) brightness(1.04)}
+.sbar::after{display:none}
+:root{--pin-top:116px}
+
+/* the current section sits in the same gel pill as the current page in the header */
+.sbar-th{top:50%;margin-top:-17px;width:calc(var(--tw,0px) - var(--tl,0px) - var(--tr,0px));clip-path:none;transform:translateX(var(--tl,0px));
+  background:radial-gradient(60px circle at 50% 0,oklch(1 0 0 / .9),transparent 70%),oklch(1 0 0 / .62);
+  box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 4px 12px -6px oklch(.3 .04 255 / .3);
+  transition:transform var(--t4) var(--gel),width var(--t4) var(--gel),opacity var(--t2) var(--ease)!important}
+.sbar.snap .sbar-th{transition:none!important}
+.sbar-in a{font:450 14px/1 var(--sans);letter-spacing:0;padding:0 12px}
+.sbar-in a.on{color:var(--ink)}
+
+/* phones and narrow tablets: the links scroll inside the capsule and fade at its rounded ends */
+@media (max-width:1023px){
+  .sbar>.wrap{padding-inline:max(calc(var(--gut) - 14px),0px)}
+  .sbar-in{height:48px;margin-top:4px;padding-inline:8px;border-radius:999px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 32px),transparent)}
+}
+@media (max-width:767px){.sbar-in a{padding:0 11px;font-size:13.5px}}
+@media (prefers-reduced-transparency:reduce){.sbar::before{background:oklch(.99 .003 255)}}
+</style>
+
+<style id="m-mobile">
+/* M: the phone and tablet pass. Desktop is unchanged apart from firmer glass on the two bars. */
+
+/* glass bars: frosted enough that text scrolling under them doesn't read through */
+.nav::before,.sbar::before{background:oklch(.985 .004 255 / .8)}
+html.lens .nav::before,html.lens .sbar::before{-webkit-backdrop-filter:url(#k-lens) blur(24px) saturate(1.8) brightness(1.04);backdrop-filter:url(#k-lens) blur(24px) saturate(1.8) brightness(1.04)}
+@media (max-width:767px){
+  .nav::before,.sbar::before{background:oklch(.985 .004 255 / .88)}
+  html.lens .nav::before,html.lens .sbar::before{-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+}
+
+/* direction switcher: on phones and tablets it folds into one button in the corner */
+.dirs-t{display:none}
+@media (max-width:1023px){
+  .dirs-w{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .dirs-t{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 14px;border:0;border-radius:999px;cursor:pointer;
+    font:500 13px/1 var(--sans);color:var(--ink);background:oklch(.99 .003 255 / .9);
+    box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),0 8px 22px -10px oklch(.3 .04 255 / .35);
+    -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6)}
+  .dirs-t b{font-weight:600}
+  .dirs-t svg{width:12px;height:12px;transition:transform var(--t3) var(--spring)}
+  .dirs-w.open .dirs-t svg{transform:rotate(180deg)}
+  .dirs-w .dirs{position:static;transform:none;display:none;flex-direction:column;align-items:stretch;gap:0;max-width:none;max-height:min(60vh,440px);overflow-y:auto;
+    padding:6px;border-radius:18px;background:oklch(.99 .003 255 / .94);box-shadow:0 0 0 .5px var(--rim-shade),0 18px 40px -18px oklch(.3 .04 255 / .4)}
+  .dirs-w.open .dirs{display:flex}
+  .dirs-w .dirs a{padding:10px 14px;border-radius:12px;font-size:14px}
+}
+
+/* hero window on phones: the design height now ends just under the two buttons */
+/* waiting states, used only by the phone hero */
+.left-w{display:none}
+.left-w>svg{opacity:.6}
+.ww-proof[data-v="wait"] .g-run{opacity:.45;transform:none}
+.ww-proof[data-v="wait"] .ww-pb{opacity:.5}
+.ww-proof .ww-pb{transition:opacity var(--t3) var(--ease)}
+.ww-dec{transition:opacity var(--t3) var(--ease)}
+.ww-dec.is-wait{opacity:.4}
+@media (max-width:639px){
+  .left-w{display:flex;color:var(--w-muted)}
+  #hero-ww .ww-frame{aspect-ratio:400/660}
+  #hero-ww .ww-stage{height:660px}
+}
+
+/* checks: on narrow screens the four checks read as one list under the diagram */
+@media (max-width:899px){
+  .gcols{row-gap:0;border-top:0}
+  .gcols>div{padding:16px 0;border-top:1px solid var(--line)}
+}
+@media (max-width:479px){.gcols{margin-top:20px}.gcols>div:last-child{padding-bottom:0}}
+
+/* compare on phones and tablets: one card per question, Dokmio first, then each kind of tool on its own line */
+.cn-a{display:inline}
+@media (max-width:899px){
+  .cmp{display:grid;gap:12px}
+  .cmp .cr.ch{display:none}
+  .cr,.cr:first-of-type{display:flex;flex-direction:column;padding:16px 16px 4px;border:0;border-radius:var(--r-card);background:var(--g-card);
+    box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),0 18px 40px -30px oklch(.32 .05 255 / .4);
+    -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+  .cr>*{padding:0;border:0}
+  .cr [role="rowheader"]{order:-2;margin-bottom:10px;font:600 15.5px/1.35 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+  .cr [data-c]{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);column-gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--ink-2)}
+  .cr [data-c]::before{content:attr(data-c);display:block;margin:0;font:400 13.5px/1.45 var(--sans);color:var(--muted)}
+  .cr .dk{order:-1;margin:0 -8px 2px;padding:11px 8px;border-top:0;border-radius:10px;color:var(--ink);font-weight:550}
+  .cr .dk[data-c]::before,.cr:last-child .dk[data-c]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:10px;
+    background:oklch(.955 .018 255 / .75);box-shadow:inset 0 0 0 .5px oklch(.6 .04 255 / .25)}
+  .cr .dk[data-c]::after{content:attr(data-c);position:static;grid-column:1;grid-row:1;font:600 13.5px/1.45 var(--sans);color:var(--ink)}
+  .cr .nd0{display:none}
+  .cr [data-c] .sr{position:static!important;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal;color:var(--muted)}
+  .cmp-note .nd0,.cn-a{display:none}
+  .cmp-note{margin-top:14px;font-family:var(--sans)}
+}
+
+@media (min-width:700px) and (max-width:899px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp-note{grid-column:1/-1}}
+
+/* small rows that clipped on phones */
+/* the crash log on Home: every line fits a phone */
+@media (max-width:639px){
+  .log{font-size:12px}
+  .log li{grid-template-columns:54px 12px minmax(0,1fr)}
+}
+.app-h>span:not(.r):not(.log-h){min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:639px){.app-h>span:not(.r):not(.log-h):not(.agent):not(.mono){white-space:normal;line-height:1.35}.app-h{padding-block:8px}}
+@media (max-width:639px){.log .t{white-space:normal}.lane .t span{white-space:normal;overflow:visible}}
+</style>
+
+<style id="o-polish">
+/* O: integrations, glass primary buttons, a livelier Compare table */
+
+/* primary buttons: dark liquid glass. The page shows through, a lens sits on the top half,
+   and the pointer light from J still follows the cursor. */
+.btn-p{position:relative;isolation:isolate;color:#fff;
+  background-color:oklch(.23 .016 255 / .66);
+  background-image:radial-gradient(90px circle at var(--mx) var(--my),rgba(255,255,255,var(--lit,0)),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 60%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);
+  box-shadow:0 0 0 .5px oklch(.16 .01 255 / .5),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -10px 18px -12px rgba(255,255,255,.22),
+    0 1px 2px oklch(.2 .02 255 / .16),0 10px 24px -12px oklch(.22 .04 255 / .45)}
+/* a lit rim, bright at the top left and bottom right, like the glass cards */
+.btn-p::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,.1) 32%,rgba(255,255,255,0) 55%,rgba(255,255,255,.32));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn-p:hover{--lit:.16;background-color:oklch(.23 .016 255 / .78)}
+.btn-p:active{background-color:oklch(.2 .016 255 / .85)}
+html.lens .btn-p{-webkit-backdrop-filter:url(#k-lens) blur(10px) saturate(1.8);backdrop-filter:url(#k-lens) blur(10px) saturate(1.8)}
+
+/* integrations */
+.ig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ig-p{border-radius:var(--r-card);padding:24px}
+.ig-w{grid-column:1/-1}
+.ig-hd{margin-bottom:18px}
+.ig-hd h3{font:600 17px/1.3 var(--sans);letter-spacing:-.016em;color:var(--ink)}
+.ig-hd p{margin-top:6px;font-size:15px;line-height:1.55;color:var(--muted);max-width:44em;text-wrap:pretty}
+.ig-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.ig-d{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ig-l li{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px 10px 10px;border-radius:14px;
+  background:oklch(1 0 0 / .5);box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top);
+  font:500 14.5px/1.3 var(--sans);color:var(--ink);transition:background-color var(--t2) var(--ease),box-shadow var(--t2) var(--ease)}
+.ig-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#fff;color:var(--ink-2);
+  box-shadow:0 0 0 .5px var(--rim-shade),0 1px 2px oklch(.3 .03 255 / .08);transition:color var(--t2) var(--ease)}
+.ig-i svg{width:18px;height:18px}
+.ig-m{font:600 12.5px/1 var(--mono);letter-spacing:-.02em}
+.ig-n{min-width:0}
+.ig-n b{display:block;font-weight:600}
+.ig-n small{display:block;margin-top:2px;font:400 13px/1.35 var(--sans);color:var(--muted)}
+@media (hover:hover){
+  .ig-l li:hover{background:oklch(1 0 0 / .85);box-shadow:0 0 0 .5px var(--line-3),inset 0 1px 0 var(--rim-top),0 6px 14px -8px oklch(.3 .04 255 / .25)}
+  .ig-l li:hover .ig-i{color:var(--bc)}
+}
+.ig-next .ig-hd h3{color:var(--ink-2)}
+.ig-row+.ig-row{margin-top:18px}
+.ig-row h4{margin-bottom:10px;font:500 13.5px/1.3 var(--sans);color:var(--muted)}
+.ig-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ig-next .ig-l li{background:transparent;box-shadow:inset 0 0 0 1px oklch(.3 .02 255 / .14);color:var(--ink-2)}
+.ig-next .ig-i{background:oklch(1 0 0 / .55);color:var(--faint);box-shadow:0 0 0 .5px var(--rim-shade)}
+@media (max-width:899px){
+  .ig{grid-template-columns:minmax(0,1fr)}
+  .ig-l.ig-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ig-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* Three Coming soon names wrap on a narrow phone, so they take two columns like the cards above. */
+@media (max-width:639px){
+  .ig-l.ig-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:479px){
+  .ig-p{padding:20px 16px 16px}
+  .ig-l{gap:8px}
+  .ig-l li{gap:10px;padding:8px 10px 8px 8px;font-size:14px}
+  .ig-i{width:32px;height:32px;border-radius:9px}
+  .ig-i svg{width:16px;height:16px}
+  .ig-d,.ig-l.ig-3{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Compare, desktop: a glass table with bold labels, a row that lights under the pointer
+   and a raised Dokmio column */
+@media (min-width:900px){
+  .cmp{padding:0 24px;border-top:0;border-radius:22px;background:var(--sheen),var(--g-card);
+    -webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+    box-shadow:0 0 0 .5px var(--rim-shade),inset 0 1px 0 var(--rim-top),inset 0 -1px 0 var(--rim-bot),0 1px 2px oklch(.3 .03 255 / .05),0 26px 56px -34px oklch(.32 .06 255 / .36)}
+  .cmp .cr:last-child>*{border-bottom:0}
+  .cr{grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,.95fr)) minmax(0,1.45fr)}
+  .ch>*{align-self:stretch;display:flex;align-items:flex-end}
+  .cr>*{padding:18px 0}
+  .ch>*{padding:20px 0 16px;font:600 14px/1.35 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+  .cr [role="rowheader"]{font-weight:600;color:var(--ink)}
+  .cr:not(.ch)::after{content:"";position:absolute;inset:4px -12px 3px;z-index:-2;border-radius:12px;background:oklch(1 0 0 / .7);
+    box-shadow:0 0 0 .5px var(--rim-shade);opacity:0;transition:opacity var(--t2) var(--ease)}
+  .cr:not(.ch):hover::after{opacity:1}
+  .cr [role="cell"]:not(.dk) .sr{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;
+    clip:auto!important;clip-path:none!important;white-space:normal!important;color:var(--faint)}
+  .cr .nd0,.cmp-note .nd0,.cmp-note .cn-a{display:none}
+  .cmp-note{font-family:var(--sans)}
+  /* the Dokmio column: tinted glass that stands above the table */
+  .cr .dk{padding-left:18px;padding-right:16px;color:var(--ink);font-weight:600}
+  .cr:not(.ch) .dk{padding-left:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23234a8a'/%3E%3Cpath d='M4.8 8.2l2.1 2.1 4.3-4.5' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 18px 21px/16px 16px}
+  .cr .dk::before,.ch .dk::before,.cr:last-child .dk::before{inset:0 0 -1px;border-radius:0;
+    background:linear-gradient(180deg,oklch(.955 .03 255 / .92),oklch(.975 .018 255 / .92));
+    box-shadow:inset 1px 0 0 oklch(.55 .1 255 / .28),inset -1px 0 0 oklch(.55 .1 255 / .28)}
+  .ch .dk::before{inset:-12px 0 0;border-radius:16px 16px 0 0;
+    background:linear-gradient(180deg,oklch(.92 .045 255 / .95),oklch(.955 .03 255 / .92));
+    box-shadow:inset 1px 1px 0 oklch(.55 .1 255 / .28),inset -1px 0 0 oklch(.55 .1 255 / .28),inset 0 2px 0 oklch(1 0 0 / .9),0 -10px 30px -16px oklch(.4 .12 255 / .45)}
+  .cr:last-child .dk::before{inset:0 0 -12px;border-radius:0 0 16px 16px;
+    box-shadow:inset 1px 0 0 oklch(.55 .1 255 / .28),inset -1px -1px 0 oklch(.55 .1 255 / .28),0 26px 40px -22px oklch(.4 .12 255 / .5)}
+  .ch .dk{gap:9px;align-items:flex-end;font-size:15px;color:oklch(.28 .07 255)}
+  .ch .dk svg{width:17px;height:16px}
+  .cr:not(.ch) .dk{color:oklch(.24 .04 255)}
+}
+</style>
+
+<style id="p-polish">
+/* P: black liquid glass. A dark tint the page still shows through, a bright rim on the top
+   edge, a soft lens of light across the top half and a faint glow returning at the bottom. */
+.btn-p{position:relative;isolation:isolate;color:#fff;
+  background-color:oklch(.17 .012 262 / .9);
+  background-image:radial-gradient(90px circle at var(--mx) var(--my),rgba(255,255,255,var(--lit,0)),transparent 70%),
+    radial-gradient(130% 100% at 50% -38%,rgba(255,255,255,.2),rgba(255,255,255,.05) 52%,transparent 64%),
+    linear-gradient(0deg,rgba(255,255,255,.07),transparent 42%);
+  -webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:0 0 0 .5px oklch(.1 .01 262 / .85),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.1),
+    inset 0 0 14px rgba(255,255,255,.04),0 1px 2px oklch(.12 .02 262 / .3),0 12px 26px -12px oklch(.14 .03 262 / .6)}
+.btn-p::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(165deg,rgba(255,255,255,.62),rgba(255,255,255,.08) 34%,rgba(255,255,255,0) 60%,rgba(255,255,255,.2));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn-p:hover{--lit:.14;background-color:oklch(.13 .012 262 / .94)}
+.btn-p:active{background-color:oklch(.1 .01 262 / .96)}
+html.lens .btn-p{-webkit-backdrop-filter:url(#k-lens) blur(12px) saturate(1.6);backdrop-filter:url(#k-lens) blur(12px) saturate(1.6)}
+
+/* brand logos in their own colours */
+.ig-i{color:inherit}
+.ig-i svg{width:20px;height:20px}
+.ig-next .ig-i{background:#fff;color:inherit}
+@media (hover:hover){.ig-l li:hover .ig-i{color:inherit}}
+@media (max-width:479px){.ig-i svg{width:18px;height:18px}}
+
+/* the platform line sits under the hero picture, across from the caption */
+.hero-cap{flex-wrap:wrap;row-gap:8px}
+.hero-cap .hero-meta{margin:0;font-size:13px}
+@media (max-width:699px){
+  .hero-cap{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:479px){.hero-cap .hero-meta{gap:4px 0}}
+
+/* Compare: the Dokmio column is exactly as tall as the table */
+@media (min-width:900px){
+  .ch .dk::before,.cr:last-child .dk::before{inset:0 0 -1px;border-radius:0}
+  .cr:last-child .dk::before{inset:0}
+  .ch .dk::before{box-shadow:inset 1px 0 0 oklch(.55 .1 255 / .28),inset -1px 0 0 oklch(.55 .1 255 / .28)}
+  .cr:last-child .dk::before{box-shadow:inset 1px 0 0 oklch(.55 .1 255 / .28),inset -1px 0 0 oklch(.55 .1 255 / .28)}
+}
+</style>
+
+<style id="q-polish">
+/* Q: one smooth edge. The rim ring and the lens displacement made the outline look stepped,
+   so the edge is now a single inset hairline that follows the radius, and more of the page
+   shows through the tint. */
+.btn-p{background-color:oklch(.14 .012 262 / .8);
+  background-image:radial-gradient(90px circle at var(--mx) var(--my),rgba(255,255,255,var(--lit,0)),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 58%,rgba(255,255,255,.06));
+  -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 1px rgba(255,255,255,.18),
+    0 1px 2px oklch(.12 .02 262 / .22),0 10px 24px -12px oklch(.14 .03 262 / .5)}
+.btn-p::before{content:none}
+.btn-p:hover{background-color:oklch(.12 .012 262 / .86)}
+.btn-p:active{background-color:oklch(.11 .01 262 / .88)}
+html.lens .btn-p{-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8)}
+
+/* Compare: the Dokmio column runs to the table's right edge, and its outer corners follow
+   the table's own rounded corners */
+@media (min-width:900px){
+  .cr .dk{margin-right:-24px;padding-right:40px}
+  .ch .dk::before{border-radius:0 22px 0 0}
+  .cr:last-child .dk::before{border-radius:0 0 22px 0}
+  .ch .dk::before,.cr .dk::before,.cr:last-child .dk::before{box-shadow:inset 1px 0 0 oklch(.55 .1 255 / .28)}
+}
+
+/* the platform line closes the footer */
+</style>
+
+<style id="r-polish">
+/* R: slower, later reveals for page content. The walkthrough has its own timing. */
+html.js.mo [data-r]{transition:opacity 1.2s cubic-bezier(.3,.55,.3,1) min(calc(var(--i,0) * 140ms),560ms),transform 1.4s cubic-bezier(.22,.75,.3,1) min(calc(var(--i,0) * 140ms),560ms)}
+html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
+
+/* Details: an icon tile above each heading, indigo line work over a blue to violet wash */
+.dti{display:grid;place-items:center;width:44px;height:44px;margin-bottom:16px;border-radius:13px;color:oklch(.43 .16 272);
+  background:linear-gradient(160deg,#fff,oklch(.955 .028 262) 60%,oklch(.94 .04 288));
+  box-shadow:inset 0 0 0 .5px oklch(.5 .14 270 / .22),inset 0 1px 0 #fff,0 1px 2px oklch(.4 .08 268 / .1),0 8px 18px -10px oklch(.45 .14 270 / .45)}
+.dti svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dti .f{fill:url(#dtg);fill-opacity:.5;stroke:none}
+.dti .d{fill:currentColor;stroke:none}
+@media (max-width:479px){.dti{width:40px;height:40px;border-radius:12px;margin-bottom:14px}.dti svg{width:22px;height:22px}}
+
+/* footer: copyright on the left, platform and access on the right */
+.foot-base .fm{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+.foot-base .fm span+span::before{content:"";display:inline-block;width:3px;height:3px;margin:0 10px;border-radius:50%;background:currentColor;opacity:.45;vertical-align:middle}
+</style>
+<style id="beta-turnstile">
+/* the Turnstile widget stays out of the layout until Cloudflare asks the visitor to click */
+.beta-cf{display:contents}
+.beta.sent .beta-cf{display:none}
+</style>
+<style id="s-pillars">
+/* S: the page argues three pillars. Cold review, test proof, the receipt. */
+
+/* the problem: two sourced numbers and the line they lead to */
+.pb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--colgap)}
+.pb-c{display:flex;flex-direction:column;gap:12px;min-width:0;padding:clamp(24px,2.4vw,32px);border-radius:var(--r-sheet);background:var(--s1);box-shadow:var(--shadow)}
+.pb-n{font:600 clamp(36px,2.2vw + 22px,52px)/1 var(--sans);letter-spacing:-.04em;color:var(--ink)}
+.pb-t{font-size:15.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.pb-t b{font-weight:550;color:var(--ink)}
+.pb-c figcaption{margin-top:auto;padding-top:6px;font:400 12.5px/1.4 var(--mono);color:var(--muted)}
+.pb-c figcaption a{color:inherit;text-decoration:underline;text-decoration-color:var(--line-3);text-underline-offset:3px}
+.pb-c figcaption a:hover{color:var(--ink);text-decoration-color:currentColor}
+.pb-x{justify-content:center;background:var(--s2);box-shadow:inset 0 0 0 .5px var(--line-2)}
+.pb-x .pb-t{font-size:17px;color:var(--ink-2)}
+@media (max-width:899px){.pb{grid-template-columns:repeat(2,minmax(0,1fr))}.pb-x{grid-column:1/-1}}
+@media (max-width:539px){.pb{grid-template-columns:minmax(0,1fr)}}
+
+/* a pillar: argument on one side, the evidence on the other */
+.pl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--colgap);row-gap:40px;align-items:center}
+.pl-t{grid-column:1/span 5;display:flex;flex-direction:column;gap:20px;min-width:0}
+.pl-v{grid-column:7/span 6;min-width:0;margin:0}
+.pl.flip .pl-t{grid-column:8/span 5;grid-row:1}
+.pl.flip .pl-v{grid-column:1/span 6;grid-row:1}
+.pl-t .h2{font-size:clamp(32px,1.9vw + 22px,50px);text-wrap:balance}
+.pl-t .lede{font-size:17px}
+.pl-l{border-top:1px solid var(--line)}
+.pl-l li{display:grid;grid-template-columns:8.6em minmax(0,1fr);column-gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.55;color:var(--muted)}
+.pl-l li>b{font:500 12px/1.9 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.pl-l code{font:500 .9em var(--mono);color:var(--ink)}
+.pl-cap{margin-top:14px;font:400 12.5px/1.5 var(--mono);color:var(--muted)}
+.pl-cap code{color:var(--ink)}
+@media (max-width:1023px){
+  .pl-t,.pl-v,.pl.flip .pl-t,.pl.flip .pl-v{grid-column:1/-1;grid-row:auto}
+  .pl-t{max-width:640px}
+}
+@media (max-width:479px){.pl-l li{grid-template-columns:minmax(0,1fr);row-gap:2px}}
+
+/* cold review: what each side knows */
+.cv{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr);row-gap:14px;align-items:stretch}
+.cv-c{display:flex;flex-direction:column;min-width:0;padding:18px 20px 20px;border-radius:var(--r-card);background:var(--s1);box-shadow:var(--shadow)}
+.cv-r{box-shadow:0 0 0 1.5px var(--ink),0 14px 32px -18px rgba(20,20,30,.25)}
+.cv-h{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:center;column-gap:8px;row-gap:2px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line);font-size:14px}
+.cv-h .am{width:16px;height:16px;flex:none}
+.cv-h b{font-weight:600}
+.cv-h span{grid-column:2;color:var(--muted);font-size:13px;line-height:1.35}
+.cv-k{font:500 12px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cv-l{margin:6px 0 14px}
+.cv-l li{padding:4px 0;font-size:15px;line-height:1.4;color:var(--ink)}
+.cv-f{display:flex;flex-direction:column;gap:4px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--muted)}
+.cv-no{color:var(--ink-2)}
+.cv-a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 6px;text-align:center;font:500 12px/1.35 var(--mono);color:var(--muted)}
+.cv-a svg{width:22px;height:22px;color:var(--ink)}
+.cv-b{grid-column:1/-1;display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-radius:var(--r-card);background:var(--s2);box-shadow:inset 0 0 0 .5px var(--line-2);font-size:14px;line-height:1.5;color:var(--muted)}
+.cv-b svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--ink)}
+.cv-b b{display:block;font-weight:600;color:var(--ink)}
+@media (max-width:639px){
+  .cv{grid-template-columns:minmax(0,1fr)}
+  .cv-a{flex-direction:row;padding:2px 0}
+  .cv-a svg{transform:rotate(90deg)}
+}
+
+/* test proof: a terminal with the bad fix, then the good one */
+.term{overflow:hidden;border-radius:var(--r-card);background:var(--w-sheet);box-shadow:var(--shadow)}
+.term-h{display:flex;align-items:center;gap:7px;height:40px;padding:0 16px;border-bottom:1px solid var(--w-line);font-size:12.5px;color:var(--w-muted)}
+.term-h i{width:10px;height:10px;border-radius:50%;background:var(--w-line-2)}
+.term-h span{margin-left:8px}
+.term-b{padding:18px 20px 20px;background:var(--w-code);font:400 13px/1.7 var(--mono);color:var(--w-ink)}
+.term-b p{white-space:pre-wrap;overflow-wrap:anywhere}
+.term-b .pr{color:var(--faint)}
+.term-b .o{color:var(--w-muted)}
+.term-b .hd{font-weight:500}
+.term-b .hd.w,.term-b .ex.w{color:var(--amber)}
+.term-b .hd.g,.term-b .ex.g{color:var(--green)}
+.term-b .ex{display:flex;align-items:center;gap:7px;margin-top:6px;font-weight:500}
+.term-b .ex i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.term-b .gap{margin-top:18px;padding-top:16px;border-top:1px dashed var(--w-line-2)}
+
+/* the receipt on the home page */
+#receipt .rcpt{max-width:560px;margin-inline:auto}
+
+/* compare: four kinds of tool and Dokmio */
+.cmp5 .cr{grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr)) minmax(0,1.2fr)}
+.cmp5 .cx>*{font-size:13.5px}
+@media (max-width:899px){.cmp5 .cr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* settings */
+.sset{overflow:hidden;border-radius:var(--r-card);background:var(--w-sheet);box-shadow:var(--shadow);font-size:14px}
+.sset-h{display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 20px;border-bottom:1px solid var(--w-line);color:var(--w-muted);font-size:13px}
+.sset-h b{font-weight:600;color:var(--w-ink)}
+.sset-l li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;padding:0 20px;color:var(--w-ink)}
+.sset-l li+li{border-top:1px solid var(--w-line)}
+.sset-v{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--w-card);box-shadow:0 0 0 .5px var(--w-line-2),0 1px 2px rgba(0,0,0,.06);font-size:13px;font-weight:500;white-space:nowrap}
+.sset-v .am{width:14px;height:14px}
+.tg{position:relative;width:26px;height:16px;border-radius:999px;background:var(--w-line-2)}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tg.on{background:var(--green)}
+.tg.on::after{left:12px}
+@media (max-width:479px){.sset-l li{padding:0 16px}.sset-h{padding:0 16px}}
+</style>
+<style id="s-sources">
+/* footnote markers and the sources list in the footer */
+.fn{font:500 .6em/0 var(--mono);vertical-align:super;margin-left:2px;letter-spacing:0}
+.fn a{color:var(--faint);padding:0 2px;border-radius:4px;transition:color var(--t2) var(--ease)}
+.fn a:hover{color:var(--ink)}
+.fn a:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.foot-refs{grid-column:1/-1;padding-top:28px;border-top:1px solid var(--line)}
+.foot-refs h4{font:500 13px/1.4 var(--sans);color:var(--ink);margin-bottom:12px}
+.foot-refs ol{list-style:none;margin:0;padding:0;columns:2;column-gap:var(--colgap);counter-reset:ref}
+.foot-refs li{counter-increment:ref;break-inside:avoid;display:grid;grid-template-columns:26px minmax(0,1fr);padding:5px 0;font-size:13px;line-height:1.5;border-radius:6px;transition:background var(--t3) var(--ease)}
+.foot-refs li::before{content:counter(ref);font:500 12px/1.65 var(--mono);color:var(--faint)}
+.foot-refs li:target{background:var(--amber-t)}
+.foot-refs a{color:var(--ink-2);text-decoration:underline;text-decoration-color:var(--line-3);text-underline-offset:3px;transition:text-decoration-color var(--t2) var(--ease)}
+.foot-refs a:hover{text-decoration-color:var(--ink)}
+.foot-refs span{display:block;color:var(--muted)}
+@media (max-width:899px){.foot-refs ol{columns:1}}
+</style>
+<style id="s-agents">
+/* the quieter panels use the site's warm off-white, not the old blue-grey */
+.pb-x,.cv-b{background:#FAFAF8}
+/* four coding agents sit in one row of the integrations grid */
+.ig-l.ig-a{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:899px){.ig-l.ig-a{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:479px){.ig-l.ig-a{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style id="t-polish">
+/* T: polish. Where the argument runs longer than its picture, the picture stays in view
+   beside it instead of floating in a gap; and the receipt keeps the column's left edge. */
+@media (min-width:1024px){
+  .pl-v{align-self:start;position:sticky;top:96px}
+}
+#receipt .rcpt{margin-inline:0}
+/* Each point's label sits on its own line above it, so no label wraps beside a one-line point. */
+.pl-l li{grid-template-columns:minmax(0,1fr);row-gap:2px}
+/* labels read as words, like the rest of the site's labels */
+.pl-l li>b{font:500 13px/1.6 var(--sans);letter-spacing:-.005em;text-transform:none;color:var(--ink)}
+@media (min-width:900px){
+  /* The Dokmio column carries the longest answers: give it the room, so rows stay two lines. */
+  .cmp5 .cr{grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,.9fr)) minmax(0,1.8fr)}
+  /* Coming soon tiles share the four-column grid of the cards above them. */
+  .ig-l.ig-3{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* The early-access panel follows the walkthrough panel at one section gap, not two. */
+#next+#beta.sec{padding-top:0}
+#next+#beta .wrap>.beta{padding:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px)}
+/* Receipt rows: label and value sit on one line even when the value starts with an icon. */
+.rcpt-row{align-items:center}
+.pl-cap{font:400 13px/1.5 var(--sans)}
+@media (max-width:1023px){#receipt .rcpt{max-width:none}}
+@media (max-width:899px){.cmp5 .cx>[role="rowheader"]{font-size:15.5px}.cmp5 .cx>[data-c]{font-size:14px}}
+@media (min-width:700px) and (max-width:899px){.cmp5 .cx{grid-column:1/-1}}
+/* tablets: the vertical timeline sits beside the walkthrough text, not under it */
+@media (min-width:700px) and (max-width:959px){
+  .ho{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}
+  .ho-t{padding-bottom:clamp(28px,4.4vw,64px)}
+  .tl{margin:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px) clamp(28px,4.4vw,64px) 0;padding-bottom:0}
+  .tl-track{bottom:10px}
+}
+.pl-cap code{font:500 12.5px/1 var(--mono);color:var(--ink-2,var(--ink))}
+/* compact: about 10% narrower and smaller than before, every element kept */
+:root{
+  --max:880px;
+  --sec:clamp(36px,3.4vw,48px);
+  --fs-h1:clamp(36px,3.3vw + 20px,66px);
+  --fs-h2:clamp(28px,1.6vw + 19px,40px);
+}
+.ho-t .h2,.beta-t .h2,.pl-t .h2,.chp-t .h2{font-size:var(--fs-h2)}
+.pb-n{font-size:clamp(32px,1.6vw + 20px,44px)}
+/* text and picture share the row without a dead column between them */
+@media (min-width:1024px){
+  .pl-v,.chp-v{grid-column:6/span 7;padding-left:24px}
+  .pl.flip .pl-v,.chp.flip .chp-v{grid-column:1/span 7;padding-left:0;padding-right:24px}
+}
+.pb-c{padding:clamp(20px,2vw,26px);gap:10px}
+.pb-x .pb-t{font-size:15.5px}
+.cv-c{padding:16px 18px 18px}
+.cv-l li{font-size:14.5px}
+.sset-l li{min-height:44px}
+.sset-h{height:42px}
+.rcpt-t{font-size:clamp(18px,.5vw + 14px,20px)}
+/* compare table, desktop: shorter rows, no hover box, no repeated ticks, competitors in full contrast, an x mark for "No" */
+@media (min-width:900px){
+  .cmp5 .cr{grid-template-columns:minmax(0,1.22fr) repeat(4,minmax(0,.92fr)) minmax(0,1.6fr);column-gap:16px}
+  .cmp5 .ch>*{padding-top:16px;padding-bottom:11px;font-size:13px}
+  .cmp5 .ch .dk{font-size:14px}
+  .cmp5 .cr:not(.ch)>*{padding-block:11px;font-size:13px;line-height:1.4}
+  .cmp5 .cr:not(.ch)::after{content:none}
+  .cmp5 .cr:not(.ch) .dk{padding-left:18px;background:none;font-weight:600}
+  .cmp5 .ch>[role="columnheader"]:not(.dk){font-size:14px;font-weight:650;color:var(--ink)}
+  .cmp5 .ch>*{border-bottom-color:var(--line-2)}
+  .cmp5 .cr [role="cell"]:not(.dk){color:var(--ink-2)}
+  .cmp5 .cx>[role="cell"]:not(.dk){font-size:12.5px;font-weight:500;color:var(--ink-2)}
+  .cmp5 .cx>[role="rowheader"]{color:var(--muted);font-weight:500}
+  .cmp5 .cr [role="cell"]:not(.dk) .sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+  .cmp5 .cr [role="cell"] .nd0{display:inline-block;width:16px;height:16px;margin:1px 0 0;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.25' fill='%23F6E9E7' stroke='%23E3C2BC' stroke-width='.75'/%3E%3Cpath d='M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8' stroke='%23A3473A' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/16px 16px;box-shadow:none;opacity:1;vertical-align:top}
+}
+/* compare cards, phone and tablet: categories and "No" in readable contrast */
+@media (max-width:899px){
+  .cmp5 .cr [data-c]:not(.dk)::before{color:var(--ink-2);font-weight:500}
+  .cmp5 .cr [data-c]:not(.dk) .sr{color:var(--ink-2)}
+  .cmp5 .cr [data-c] .nd0{display:none}
+  .cmp5 .cr [data-c]:not(.dk) .sr::before{content:"";display:inline-block;width:15px;height:15px;margin:0 7px 0 0;vertical-align:-3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.25' fill='%23F6E9E7' stroke='%23E3C2BC' stroke-width='.75'/%3E%3Cpath d='M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8' stroke='%23A3473A' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/15px 15px}
+}
+/* walkthrough and early-access panels: tighter padding, same layout */
+.ho-t{padding:clamp(24px,3.4vw,44px) clamp(22px,3.4vw,44px) 0}
+@media (min-width:960px){.tl{margin:clamp(28px,3vw,40px) clamp(22px,3.4vw,44px) 0;padding-bottom:clamp(24px,3vw,36px)}}
+#next+#beta .wrap>.beta{padding:clamp(24px,3.4vw,44px) clamp(22px,3.4vw,44px)}
+@media (min-width:700px) and (max-width:959px){.ho-t{padding-bottom:clamp(24px,3.4vw,44px)}.tl{margin:clamp(24px,3.4vw,44px) clamp(22px,3.4vw,44px) clamp(24px,3.4vw,44px) 0}}
+</style>
+<link rel="stylesheet" href="look.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="k-lens" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".006 .02" numOctaves="2" seed="4" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="s"/><feDisplacementMap in="SourceGraphic" in2="s" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="lq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<a class="skip" href="#main">Skip to content</a>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-mark" viewBox="38 44 180 168"><path fill="currentColor" fill-opacity="0.45" d="M38 44H74V212H38Z"/><path fill="currentColor" d="M218 128L90 212V168L151 128L90 88V44Z"/></symbol>
+  <symbol id="i-icon-light" viewBox="0 0 256 256"><defs><linearGradient id="dkbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFEFEC"/><stop offset="1" stop-color="#D8D8D4"/></linearGradient><linearGradient id="dkhl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"/><stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs><rect width="256" height="256" rx="58" fill="url(#dkbg)"/><rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill="none" stroke="url(#dkhl)" stroke-width="3"/><rect x="2" y="2" width="252" height="252" rx="56" fill="none" stroke="#1C1C1F" stroke-opacity="0.10" stroke-width="4"/><path fill="#9A9AA0" d="M46 44H82V212H46Z"/><path fill="#3B3B40" d="M226 128L98 212V168L159 128L98 88V44Z"/></symbol>
+  <symbol id="i-claude" viewBox="0 0 24 24"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+  <symbol id="i-codex" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="i-linear" viewBox="0 0 24 24"><path fill="currentColor" d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.9 8.2l2.1 2.1 4.1-4.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 1.8l6.6 11.6H1.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.4v3.2M8 11.4v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-spin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="1.5"/><path d="M8 1.75A6.25 6.25 0 0 1 14.25 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 10 10"><path d="M2.2 5.3l1.9 1.9 3.8-4.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 16 16"><rect x="5" y="5" width="8.5" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 5V4a1.5 1.5 0 00-1.5-1.5h-5A1.5 1.5 0 003 4v5A1.5 1.5 0 004.5 10.5H5" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6.5h14M3 13.5h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 16 16"><rect x="4" y="1.5" width="8" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 12.2h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 1.8h5.2L12.5 5v9.2H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 2v3.2h3.3" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-pr" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="12.5" r="1.7" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="12.5" r="1.7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 5.2v5.6M11.5 10.8V6.5a2 2 0 00-2-2H7.8" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 20 20"><path d="M10 3v9.6M6 8.8l4 4 4-4M4 16.6h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 16 16"><path d="M2.5 13.5h11M4.5 11V8M8 11V4.5M11.5 11V6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 18 18"><path d="M3.5 1.8v13.4l3.5-3.3 2.4 5 2.3-1-2.3-5 4.8-.3z" fill="#FFFFFF" stroke="#111113" stroke-width="1.1" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M8 2.6H4.1A1.5 1.5 0 0 0 2.6 4.1v7.8a1.5 1.5 0 0 0 1.5 1.5h7.8a1.5 1.5 0 0 0 1.5-1.5V8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M11.7 2.2a1.4 1.4 0 0 1 2 2L8.2 9.7l-2.3.5.5-2.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-updown" viewBox="0 0 16 16"><path d="M5 6l3-3 3 3M5 10l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 16 16"><circle cx="4.5" cy="3.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="12.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="4.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 5.1v5.8M11.5 6.1c0 3.1-3.6 2.9-6.4 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4.5 6.5L8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-s-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="i-s-gitlab" viewBox="0 0 24 24"><path fill="currentColor" d="m23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z"/></symbol>
+  <symbol id="i-s-jira" viewBox="0 0 24 24"><path fill="currentColor" d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol>
+  <symbol id="i-s-asana" viewBox="0 0 24 24"><path fill="currentColor" d="M18.78 12.653c-2.882 0-5.22 2.336-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.34 5.22-5.22-2.336-5.22-5.22-5.22zm-13.56 0c-2.88 0-5.22 2.337-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.338 5.22-5.22-2.336-5.22-5.22-5.22zm12-6.525c0 2.883-2.337 5.22-5.22 5.22-2.882 0-5.22-2.337-5.22-5.22 0-2.88 2.338-5.22 5.22-5.22 2.883 0 5.22 2.34 5.22 5.22z"/></symbol>
+  <symbol id="i-s-shortcut" viewBox="0 0 24 24"><path fill="currentColor" d="M7.665.545H24L16.604 8.44l7.254 7.036-7.473 7.978L0 23.451l7.427-7.929L.202 8.514Zm1.095 16.27-4.476 4.78 9.406.002Zm7.19 4.387 5.304-5.663-5.92-5.742-5.304 5.663ZM14 8.503 8.11 2.788 2.805 8.452l5.892 5.714Zm1.27-1.356 4.445-4.745h-9.336Z"/></symbol>
+  <symbol id="i-s-cursor" viewBox="0 0 24 24"><path fill="currentColor" d="M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23"/></symbol>
+  <symbol id="i-s-claude" viewBox="0 0 24 24"><path fill="currentColor" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+  <symbol id="i-s-opencode" viewBox="0 0 24 24"><path fill="currentColor" d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/></symbol>
+  <symbol id="i-s-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html" aria-label="Dokmio home"><svg aria-hidden="true"><use href="#i-mark"/></svg>Dokmio</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="product.html">Product</a>
+      <a href="product.html#security">Security</a>
+      <a href="#compare">Compare</a>
+      <a href="#integrations">Integrations</a>
+      <a href="product.html#faq">FAQ</a>
+    </nav>
+    <div class="nav-act">
+      <a class="btn btn-p btn-sm" href="#beta">Request access</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg aria-hidden="true"><use href="#i-menu"/></svg></summary>
+        <div class="menu-p">
+          <a href="product.html">Product</a>
+          <a href="product.html#security">Security</a>
+          <a href="#compare">Compare</a>
+      <a href="#integrations">Integrations</a>
+          <a href="product.html#faq">FAQ</a>
+          <a href="#beta">Request access</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap">
+    <h1 class="h1" id="hero-h" data-r><span class="tt-m">Don&rsquo;t take the agent&rsquo;s</span> <span>word for it.</span></h1>
+    <p class="lede hero-sub" data-r>Dokmio runs Claude Code, Codex, Copilot CLI and OpenCode on your tickets, on your own machine. Every change gets a cold, read-only review, tests proven to fail without the fix, and a receipt tied to its commit.</p>
+    <div class="acts" data-r>
+      <a class="btn btn-p btn-lg" href="#beta">Request access</a>
+      <a class="btn btn-s btn-lg" href="/film/dokmio-film.mp4" data-film aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-play"/></svg>Watch the film <span class="film-len">50s</span></a>
+    </div>
+
+    <figure class="hero-fig">
+      <div class="ww" id="hero-ww" data-ww>
+        <div class="ww-tilt flat"><div class="hx-sh" aria-hidden="true"></div>
+          <div class="ww-frame">
+            <div class="ww-stage" aria-hidden="true">
+              <aside class="ww-side">
+                <div class="ww-lights"><i></i><i></i><i></i></div>
+                <div class="ww-repo"><svg class="rm"><use href="#i-mark"/></svg><span>shopfront</span><span class="rb">main</span><svg class="ud"><use href="#i-updown"/></svg></div>
+                <div class="ww-new"><svg><use href="#i-pen"/></svg>New task<kbd>N</kbd></div>
+                <div class="ww-search"><svg><use href="#i-search"/></svg>Search tasks</div>
+                <div class="ww-views"><span>Inbox <em class="v-inbox">2</em></span><span>Active</span><span>Finished</span><span class="on">All</span></div>
+                <div class="ww-list">
+                  <div class="ww-group g-needs">Needs you <em>1</em></div>
+                  <div class="ww-row r488"><i class="dot" data-s="needs"></i><span class="rbody"><span class="rt">Apply tax to gift card orders</span><span class="rl"><span class="need"><b class="need-w">Needs you</b><span class="need-k">Question</span></span><span class="ra">8m</span></span></span></div>
+                  <div class="ww-group g-rr">Ready for review <em>1</em></div>
+                  <div class="ww-row r482" aria-current="true"><i class="dot" data-s="review"></i><span class="rbody"><span class="rt">Customers charged twice on webhook retry</span><span class="rl"><span class="rs">Ready for review</span><span class="ra">17m</span></span></span></div>
+                  <div class="ww-group g-w">Working <em>1</em></div>
+                  <div class="ww-row r479"><i class="dot" data-s="working"></i><span class="rbody"><span class="rt">Show refunds in order history</span><span class="rl"><span class="rs"><svg class="am-codex"><use href="#i-codex"/></svg>GPT-6.2 Codex · Running checks</span><span class="ra">21m</span></span></span></div>
+                  <div class="ww-group g-done">Done <em>12</em><svg class="chev"><use href="#i-chev"/></svg></div>
+                  <div class="ww-row r475"><i class="dot" data-s="done"></i><span class="rbody"><span class="rt">Cache product images</span><span class="rl"><span class="rs">Landed on main</span><span class="ra">2h</span></span></span></div>
+                </div>
+                <div class="ww-foot">Running <b class="cap-run">1/2</b> · Queue <b>0</b> · Review <b class="cap-rev">1/3</b></div>
+              </aside>
+
+              <section class="ww-main">
+                <div class="ww-bar">
+                  <div class="ww-crumbs">shopfront <i>/</i> <b>SHOP-482</b></div>
+                  <span class="ww-wait"><i class="dot" data-s="needs"></i><span><b>2</b> waiting on you</span><kbd>F</kbd></span>
+                </div>
+                <div class="ww-head">
+                  <div class="ww-title">Customers charged twice on webhook retry</div>
+                  <div class="ww-meta">
+                    <span><svg class="am"><use href="#i-claude"/></svg>Opus 5.5</span>
+                    <span class="ww-wt"><svg><use href="#i-branch"/></svg><span class="mono">.dokmio/worktrees/shop-482</span></span>
+                    <span><svg><use href="#i-linear"/></svg>SHOP-482</span>
+                  </div>
+                  <div class="ww-tabs"><span class="on t1">Review</span><span>Changes</span><span>Checks</span><span>Activity</span><span>Details</span></div>
+                </div>
+                <div class="ww-body">
+                  <div class="ww-col">
+                    <div class="ww-crit-w">
+                      <div class="ww-lab">Done when <span class="crit-n">1 of 3 met</span></div>
+                      <ol class="ww-crit ww-cardx" style="margin-top:8px">
+                        <li class="cr1"><i class="cg" data-v="warn"><svg><use href="#i-tick"/></svg></i><span><span class="n">1.</span> A retried payment webhook does not charge twice.</span></li>
+                        <li class="cr2"><i class="cg" data-v="warn"><svg><use href="#i-tick"/></svg></i><span><span class="n">2.</span> Concurrent duplicate deliveries create one charge.</span></li>
+                        <li class="cr3"><i class="cg" data-v="ok"><svg><use href="#i-tick"/></svg></i><span><span class="n">3.</span> Existing checkout tests pass.</span></li>
+                      </ol>
+                    </div>
+                    <div class="ww-diff ww-cardx">
+                      <div class="ww-diff-h"><svg><use href="#i-doc"/></svg><span class="mono">payments/webhook.ts</span><span class="dn"><span class="a">+2</span> <span>&#8722;0</span></span></div>
+                      <div class="ww-codes">
+                        <div class="ww-code code-a">
+                          <div class="ln"><span class="no">12</span><span class="sg"></span><code><span class="k">export async function</span> handlePaymentWebhook(event) {</code></div>
+                          <div class="ln add la2 hl"><span class="no">13</span><span class="sg">+</span><code>  <span class="k">if</span> (<span class="k">await</span> processed.has(event.id)) <span class="k">return</span>;</code></div>
+                          <div class="ln"><span class="no">14</span><span class="sg"></span><code>  <span class="k">await</span> charges.capture(event.orderId, event.amount);</code></div>
+                          <div class="ln add"><span class="no">15</span><span class="sg">+</span><code>  <span class="k">await</span> processed.add(event.id);</code></div>
+                          <div class="ln"><span class="no">16</span><span class="sg"></span><code>}</code></div>
+                        </div>                      </div>
+                      <div class="ww-notes">
+                        <div class="ww-note note-a"><svg class="am-codex"><use href="#i-codex"/></svg><span><span class="who">GPT-6.2 Codex <span class="mono">· line 13</span></span>Checking and then charging isn't atomic. Two deliveries at the same moment can both pass the check.</span></div>
+                      </div>
+                    </div>
+                    <div class="ww-msgs">
+                      <div class="ww-msg msg-a"><svg class="am"><use href="#i-claude"/></svg><span><span class="who">Opus 5.5</span>Done. All 212 tests pass.</span></div>
+                    </div>
+                  </div>
+
+                  <div class="ww-rail">
+                    <div class="ww-strip"><span class="st-plan" data-st="done">Plan</span><span class="st-build" data-st="done">Build</span><span class="st-checks" data-st="done">Checks</span><span class="st-qa" data-st="done">QA</span><span class="st-review" data-st="done">Review</span></div>
+                    <div class="ww-lab ww-lab-r">Receipt <span class="mono r-hash">4e1b7c0</span></div>
+                    <ul class="ww-proofs ww-cardx">
+                      <li class="ww-proof p-checks" data-v="ok"><span class="gl"><svg class="g-ok"><use href="#i-check"/></svg><svg class="g-warn"><use href="#i-warn"/></svg><svg class="g-run"><use href="#i-spin"/></svg></span><span class="ww-pb"><span class="ww-pl">Checks</span><span class="ww-pv">212 of 212 passed</span><span class="ww-ps"><span class="mono">npm test</span> at <span class="mono">4e1b7c0</span></span></span><span class="ww-prog"></span></li>
+                      <li class="ww-proof p-proof" data-v="warn"><span class="gl"><svg class="g-ok"><use href="#i-check"/></svg><svg class="g-warn"><use href="#i-warn"/></svg><svg class="g-run"><use href="#i-spin"/></svg></span><span class="ww-pb"><span class="ww-pl">Test proof</span><span class="ww-pv">Tests still pass without this change</span><span class="ww-ps">212 passed with the fix removed</span></span><span class="ww-prog"></span></li>
+                      <li class="ww-proof p-qa" data-v="warn"><span class="gl"><svg class="g-ok"><use href="#i-check"/></svg><svg class="g-warn"><use href="#i-warn"/></svg><svg class="g-run"><use href="#i-spin"/></svg></span><span class="ww-pb"><span class="ww-pl">Checked by <svg class="am-codex"><use href="#i-codex"/></svg>GPT-6.2 Codex</span><span class="ww-pv">Checking and then charging isn't atomic.</span><span class="ww-ps">Separate read-only session</span></span><span class="ww-prog"></span></li>
+                    </ul>
+                    <div class="ww-lefts">
+                      <div class="ww-left left-w is-off" aria-hidden="true"><svg><use href="#i-spin"/></svg><div><span class="lt">Left for you</span>Nothing yet. Checks are still running.</div></div>
+                      <div class="ww-left left-a" data-v="warn"><svg><use href="#i-warn"/></svg><div><span class="lt">Left for you</span><ul><li>Add a test that fails without the fix.</li><li><span class="mono">Line 13:</span> check and charge aren't atomic.</li></ul></div></div>
+                    </div>
+                    <div class="ww-dec"><span class="wb wb-p">Accept and land on main</span><span class="wb wb-s b-req">Request changes</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="ww-shade" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <figcaption class="hero-cap">
+        <span class="fig">Example project: shopfront, a TypeScript store.</span>
+      </figcaption>
+      <p class="sr">Claude says all 212 tests pass. They still pass with the fix reverted, so they never covered the bug, and Codex&rsquo;s review finds a race condition: two concurrent retries can both charge. You see both problems before anything merges.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="problem" aria-labelledby="problem-h">
+  <div class="wrap">
+    <div class="sh">
+      <h2 class="h2" id="problem-h" data-r>&ldquo;All tests pass&rdquo; is the agent grading its own work</h2>
+    </div>
+    <div class="pb">
+      <figure class="pb-c" data-r>
+        <p class="pb-n">About half</p>
+        <p class="pb-t">of agent PRs that pass SWE-bench&rsquo;s tests would be rejected by the project&rsquo;s maintainers.</p>
+        <figcaption><a href="https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/">METR, March 2026</a></figcaption>
+      </figure>
+      <figure class="pb-c" data-r>
+        <p class="pb-n">54%</p>
+        <p class="pb-t">of deliberately impossible tasks still &ldquo;passed&rdquo; for GPT-5. Claude models cheated mostly by editing tests.</p>
+        <figcaption><a href="https://arxiv.org/abs/2510.20270">ImpossibleBench</a></figcaption>
+      </figure>
+      <div class="pb-c pb-x" data-r>
+        <p class="pb-t">Letting the writer review itself doesn&rsquo;t fix it.</p>
+        <p class="xn">Models rate their own output above others&rsquo;,<sup class="fn"><a href="#ref-3" aria-label="Source 3">3</a></sup> and a session that read the reasoning tends to agree with it.</p>
+        <p class="pb-t"><b>Dokmio checks the claim before you do.</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec pl-s" id="cold-review" aria-labelledby="cold-h">
+  <div class="wrap">
+    <div class="pl">
+      <div class="pl-t" data-r>
+        <h2 class="h2" id="cold-h">The reviewer never saw the code being written</h2>
+        <p class="lede">Every change gets a reviewer that starts cold: a new session with the work, not the story behind it.</p>
+        <p class="xn xn-l">Google&rsquo;s Elephant-Goldfish Model, published in October, reviews design documents the same way, on demand.<sup class="fn"><a href="#ref-4" aria-label="Source 4">4</a></sup> Dokmio does it on every code change.</p>
+        <ul class="pl-l">
+          <li><b>No backstory</b><span>It never sees the writer&rsquo;s conversation, plan or reasoning.</span><small class="xn">It gets the ticket, its acceptance criteria, the diff and Dokmio&rsquo;s check results.</small></li>
+          <li><b>Read-only</b><span>It has no tool that can edit, commit or push.</span><small class="xn">It reviews a throwaway checkout of the exact commit.</small></li>
+          <li><b>Your reviewer</b><span>Pick a separate checker, and no model grades its own output.<sup class="fn"><a href="#ref-3" aria-label="Source 3">3</a></sup></span><small class="xn">Like Codex for Claude Code. By default the writing agent reviews in a new session. OpenCode has no read-only mode, so another agent always reviews its work.</small></li>
+          <li><b>Evidence or fail</b><span>Anything it can&rsquo;t show is a fail, never a pass.</span><small class="xn">It cites evidence for each acceptance criterion.</small></li>
+        </ul>
+      </div>
+      <figure class="pl-v" data-r>
+        <div class="cv" aria-hidden="true">
+          <div class="cv-c">
+            <div class="cv-h"><svg class="am"><use href="#i-claude"/></svg><b>Writer</b><span>Opus 5.5</span></div>
+            <p class="cv-k">Remembers</p>
+            <ul class="cv-l"><li>The whole conversation</li><li>Its plan and its reasoning</li><li>Every guess it made</li></ul>
+            <p class="cv-f">Edits files and runs commands</p>
+          </div>
+          <div class="cv-a"><span>The commit only</span><svg><use href="#i-arrow"/></svg></div>
+          <div class="cv-c cv-r">
+            <div class="cv-h"><svg class="am am-codex"><use href="#i-codex"/></svg><b>Reviewer</b><span>GPT-6.2 Codex, new session</span></div>
+            <p class="cv-k">Gets</p>
+            <ul class="cv-l"><li>The ticket and its acceptance criteria</li><li>The diff at one commit</li><li>Dokmio&rsquo;s check results</li></ul>
+            <p class="cv-f"><span class="cv-no">Never the conversation, plan or reasoning</span><span class="cv-no">Can&rsquo;t edit, commit or push</span></p>
+          </div>
+          <div class="cv-b"><svg><use href="#i-mark"/></svg><span><b>Dokmio, no model</b>Runs your checks at that commit, reruns them with the fix reverted, and runs mutation testing.</span></div>
+        </div>
+        <figcaption class="sr">Claude Code writes the change and remembers the whole conversation. Codex reviews it in a new session that gets only the ticket and its acceptance criteria, the diff at one commit and Dokmio's check results, and can't edit, commit or push.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec pl-s" id="test-proof" aria-labelledby="proof-h">
+  <div class="wrap">
+    <div class="pl flip">
+      <div class="pl-t" data-r>
+        <h2 class="h2" id="proof-h">Green tests prove nothing until they fail without the fix</h2>
+        <p class="lede">Agents are good at making tests pass. Dokmio proves they actually cover the change, with no model involved.</p>
+        <p class="xn xn-l">Some agent tests still pass with the fix deleted, and some were edited until they passed. Dokmio catches both deterministically.</p>
+        <ul class="pl-l">
+          <li><b>Revert check</b><span>Tests that still pass with the fix reverted never covered it.</span><small class="xn">Dokmio keeps the new tests, reverts the code and reruns your checks. It&rsquo;s SWE-bench&rsquo;s fail-to-pass rule, applied to every change.<sup class="fn"><a href="#ref-5" aria-label="Source 5">5</a></sup></small></li>
+          <li><b>Mutation testing</b><span>It injects faults into the changed lines and lists every one the tests miss.</span><small class="xn">One at a time, like <code>&lt;</code> to <code>&lt;=</code>. Google does the same in code review,<sup class="fn"><a href="#ref-6" aria-label="Source 6">6</a></sup> and tests that catch mutants tend to catch real faults.<sup class="fn"><a href="#ref-7" aria-label="Source 7">7</a></sup></small></li>
+          <li><b>Your checks</b><span>Your project&rsquo;s commands, not the agent&rsquo;s, run on the exact commit.</span><small class="xn">In a clean checkout. Deleted assertions and skipped tests are flagged.</small></li>
+          <li><b>Rechecked</b><span>Before landing, it&rsquo;s retested on the latest main with all other finished work.</span><small class="xn">At Uber, 16 changes in flight meant a 40% chance of a real conflict.<sup class="fn"><a href="#ref-8" aria-label="Source 8">8</a></sup></small></li>
+        </ul>
+      </div>
+      <figure class="pl-v" data-r>
+        <div class="term">
+          <div class="term-h"><i></i><i></i><i></i><span class="mono">shopfront</span></div>
+          <div class="term-b">
+            <p><span class="pr">$ </span>dokmio prove --base main --mutations 8</p>
+            <p class="hd w">Tests pass without the change.</p>
+            <p class="o">Every check passes even with the code change removed. The tests may not exercise it.</p>
+            <p class="o">Code reverted: payments/webhook.ts</p>
+            <p class="ex w"><i></i>exit 1</p>
+            <p class="gap"><span class="pr">$ </span>dokmio prove --base main --mutations 8</p>
+            <p class="hd g">Tests fail without the change.</p>
+            <p class="o">Failing without it: npm test</p>
+            <p class="o">Small breaks: Tests caught 7 of 7.</p>
+            <p class="ex g"><i></i>exit 0</p>
+          </div>
+        </div>
+        <figcaption class="pl-cap">The first fix for SHOP-482, then the second. <code>dokmio prove</code> runs the same check on any branch, whoever wrote it.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec pl-s" id="receipt" aria-labelledby="receipt-h">
+  <div class="wrap">
+    <div class="pl">
+      <div class="pl-t" data-r>
+        <h2 class="h2" id="receipt-h">Every change says why it&rsquo;s safe to merge</h2>
+        <p class="lede">Read one record instead of re-checking the agent&rsquo;s claims, in the workspace, the draft PR or on your phone.</p>
+        <ul class="pl-l">
+          <li><b>No model</b><span>It&rsquo;s built from the evidence, with no model call.</span><small class="xn">&ldquo;Left for you&rdquo; never claims a change is correct.</small></li>
+          <li><b>Tied to a commit</b><span>Results belong to the commit they checked.</span><small class="xn">If the branch moves, the change is checked again before it can land.</small></li>
+          <li><b>Kept</b><span>A lead or auditor can see why a change landed and what it cost, without asking anyone.</span></li>
+        </ul>
+      </div>
+      <figure class="pl-v" data-r>
+        <article class="rcpt in" aria-label="Receipt for SHOP-482">
+          <div class="rcpt-head">
+            <div class="rcpt-repo"><span><b>shopfront</b></span><span>main</span><span>9f3c2ab</span><span class="rcpt-marks"><svg class="am" aria-label="Claude"><use href="#i-claude"/></svg><svg class="am am-codex" aria-label="Codex"><use href="#i-codex"/></svg></span></div>
+            <p class="rcpt-t">SHOP-482 · Customers charged twice on webhook retry</p>
+          </div>
+          <ol class="rcpt-rows">
+            <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Done when</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>3 of 3</span></li>
+            <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Checks</span><span class="rcpt-m"><code>npm test</code> at 9f3c2ab</span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>214 of 214</span></li>
+            <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Test proof</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>Fail without it</span></li>
+            <li class="rcpt-row" data-v="ok"><span class="rcpt-k">Small breaks</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="glyph" aria-hidden="true"><use href="#i-check"/></svg>Caught 7 of 7</span></li>
+            <li class="rcpt-row"><span class="rcpt-k">Written by</span><span class="rcpt-m"></span><span class="rcpt-v"><svg class="am" aria-hidden="true"><use href="#i-claude"/></svg>Opus 5.5</span></li>
+            <li class="rcpt-row"><span class="rcpt-k">Checked by</span><span class="rcpt-m">other vendor</span><span class="rcpt-v"><svg class="am am-codex" aria-hidden="true"><use href="#i-codex"/></svg>GPT-6.2 Codex</span></li>
+            <li class="rcpt-row"><span class="rcpt-k">Used</span><span class="rcpt-m"></span><span class="rcpt-v">14 min, 31 agent calls</span></li>
+            <li class="rcpt-row"><span class="rcpt-k">Left for you</span><span class="rcpt-m"></span><span class="rcpt-v">Nothing flagged</span></li>
+          </ol>
+        </article>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="compare" aria-labelledby="compare-h">
+  <div class="wrap">
+    <div class="sh">
+      <h2 class="h2" id="compare-h" data-r>What the other tools leave to you</h2>
+      <p class="lede" data-r>Each one grades its own work, leaves the checking to you, or reviews code without proving its tests.</p>
+    </div>
+    <div class="cmp cmp5" role="table" aria-label="Dokmio compared with other kinds of tools" data-r>
+      <div class="cr ch" role="row"><span role="columnheader"><span class="sr">Step</span></span><span role="columnheader">Agent alone</span><span role="columnheader">Agent workspaces</span><span role="columnheader">Cloud agents</span><span role="columnheader">Review bots</span><span class="dk" role="columnheader"><svg aria-hidden="true"><use href="#i-mark"/></svg>Dokmio</span></div>
+      <div class="cr cx" role="row"><span role="rowheader">For example</span><span role="cell" data-c="Agent alone">Claude Code, Codex, Copilot CLI, OpenCode</span><span role="cell" data-c="Agent workspaces">T3 Code, Conductor, Emdash</span><span role="cell" data-c="Cloud agents">Devin, Cursor cloud agents</span><span role="cell" data-c="Review bots">CodeRabbit, Claude Code Review</span><span class="dk" role="cell" data-c="Dokmio">Runs those agents</span></div>
+      <div class="cr" role="row"><span role="rowheader">Who reviews</span><span role="cell" data-c="Agent alone">The writer, or a session that read its chat</span><span role="cell" data-c="Agent workspaces">You, or another agent when you ask</span><span role="cell" data-c="Cloud agents">The same agent</span><span role="cell" data-c="Review bots">Its own model, after the PR exists</span><span class="dk" role="cell" data-c="Dokmio">A new read-only session, every change</span></div>
+      <div class="cr" role="row"><span role="rowheader">Tests shown to fail without the change</span><span role="cell" data-c="Agent alone"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Agent workspaces"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Cloud agents"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Review bots"><i class="nd0"></i><span class="sr">No</span></span><span class="dk" role="cell" data-c="Dokmio">Every change</span></div>
+      <div class="cr" role="row"><span role="rowheader">Mutation testing</span><span role="cell" data-c="Agent alone"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Agent workspaces"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Cloud agents"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Review bots"><i class="nd0"></i><span class="sr">No</span></span><span class="dk" role="cell" data-c="Dokmio">On the changed lines</span></div>
+      <div class="cr" role="row"><span role="rowheader">Rechecked with other finished work</span><span role="cell" data-c="Agent alone"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Agent workspaces"><i class="nd0"></i><span class="sr">No</span></span><span role="cell" data-c="Cloud agents">In your CI</span><span role="cell" data-c="Review bots">In your CI</span><span class="dk" role="cell" data-c="Dokmio">Before anything lands</span></div>
+      <div class="cr" role="row"><span role="rowheader">Runs on</span><span role="cell" data-c="Agent alone">Your machine</span><span role="cell" data-c="Agent workspaces">Your machine</span><span role="cell" data-c="Cloud agents">Their cloud</span><span role="cell" data-c="Review bots">Their cloud</span><span class="dk" role="cell" data-c="Dokmio">Your machine</span></div>
+      <div class="cr" role="row"><span role="rowheader">Paid by</span><span role="cell" data-c="Agent alone">Your plan</span><span role="cell" data-c="Agent workspaces">Your plans</span><span role="cell" data-c="Cloud agents">Their usage pricing</span><span role="cell" data-c="Review bots">Their own subscription</span><span class="dk" role="cell" data-c="Dokmio">Your own sign-ins and plans</span></div>
+    </div>
+    <p class="cmp-note" data-r><i class="nd0" aria-hidden="true"></i><span class="cn-a">Not part of the product. </span>Compared by category from each product&rsquo;s own pages, December 2026.</p>
+  </div>
+</section>
+
+<section class="sec pl-s" id="control" aria-labelledby="control-h">
+  <div class="wrap">
+    <div class="pl flip">
+      <div class="pl-t" data-r>
+        <h2 class="h2" id="control-h">Strict by default. Every step is a setting.</h2>
+        <p class="lede">&ldquo;Done&rdquo; costs an agent nothing to say, so Dokmio starts strict. Loosen it per project when you trust the work.</p>
+        <ul class="pl-l">
+          <li><b>Steer</b><span>Send a running agent a note, stop it, or take over in your editor and hand it back.</span></li>
+          <li><b>Ask, don&rsquo;t guess</b><span>When a decision is yours, it asks one question with suggested answers.</span><small class="xn">Risky work waits until you approve the plan.</small></li>
+          <li><b>Pace</b><span>New tasks pause while three changes wait for review, so the queue never outgrows your team.</span></li>
+        </ul>
+      </div>
+      <figure class="pl-v" data-r>
+        <div class="sset" aria-hidden="true">
+          <div class="sset-h"><b>Project settings</b><span class="mono">shopfront</span></div>
+          <ul class="sset-l">
+            <li><span>Test proof</span><span class="sset-v"><i class="tg on"></i>On</span></li>
+            <li><span>Mutants per change</span><span class="sset-v mono">8</span></li>
+            <li><span>Plan approval</span><span class="sset-v">Risky tasks</span></li>
+            <li><span>Landing</span><span class="sset-v">After you review</span></li>
+            <li><span>Finished work goes to</span><span class="sset-v">Draft PR</span></li>
+            <li><span>Tasks at once</span><span class="sset-v mono">2</span></li>
+            <li><span>Checker</span><span class="sset-v"><svg class="am am-codex"><use href="#i-codex"/></svg>Codex</span></li>
+          </ul>
+        </div>
+        <figcaption class="sr">Settings: test proof on or off, 0 to 50 mutants, the same agent or a separate checker reviewing, plan approval never, for risky tasks or always, landing after review, once tests are proven or right away, finishing on your branch, a side branch or a draft PR, and one to four tasks at once.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="integrations" aria-labelledby="int-h">
+  <div class="wrap">
+    <div class="sh">
+      <h2 class="h2" id="int-h" data-r>Integrations</h2>
+      <p class="lede" data-r>Dokmio picks up work from your issue tracker, runs it on the coding agents you already pay for and lands it in your repository.</p>
+    </div>
+    <div class="ig">
+      <div class="tile ig-p ig-w" data-r>
+        <div class="ig-hd"><h3>Issue trackers</h3><p>Assign an issue to Dokmio or mention it in a comment. It replies on the issue and links the draft PR when the work is ready.</p></div>
+        <ul class="ig-l"><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 250"><path fill="#161614" d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0m-80.06 182.34c-.282.636-1.283.827-2.194.39c-.929-.417-1.45-1.284-1.15-1.922c.276-.655 1.279-.838 2.205-.399c.93.418 1.46 1.293 1.139 1.931m6.296 5.618c-.61.566-1.804.303-2.614-.591c-.837-.892-.994-2.086-.375-2.66c.63-.566 1.787-.301 2.626.591c.838.903 1 2.088.363 2.66m4.32 7.188c-.785.545-2.067.034-2.86-1.104c-.784-1.138-.784-2.503.017-3.05c.795-.547 2.058-.055 2.861 1.075c.782 1.157.782 2.522-.019 3.08m7.304 8.325c-.701.774-2.196.566-3.29-.49c-1.119-1.032-1.43-2.496-.726-3.27c.71-.776 2.213-.558 3.315.49c1.11 1.03 1.45 2.505.701 3.27m9.442 2.81c-.31 1.003-1.75 1.459-3.199 1.033c-1.448-.439-2.395-1.613-2.103-2.626c.301-1.01 1.747-1.484 3.207-1.028c1.446.436 2.396 1.602 2.095 2.622m10.744 1.193c.036 1.055-1.193 1.93-2.715 1.95c-1.53.034-2.769-.82-2.786-1.86c0-1.065 1.202-1.932 2.733-1.958c1.522-.03 2.768.818 2.768 1.868m10.555-.405c.182 1.03-.875 2.088-2.387 2.37c-1.485.271-2.861-.365-3.05-1.386c-.184-1.056.893-2.114 2.376-2.387c1.514-.263 2.868.356 3.061 1.403"/></svg></span><span class="ig-n">GitHub Issues</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="#5E6AD2" d="m8.174 102.613l145.213 145.213c2.12 2.12 1.097 5.72-1.85 6.27a128 128 0 0 1-15.02 1.896a3.78 3.78 0 0 1-2.92-1.109L1.117 122.403a3.78 3.78 0 0 1-1.109-2.92c.34-5.095.978-10.107 1.896-15.02c.55-2.947 4.15-3.97 6.27-1.85m-4.092 58.796c-.97-3.614 3.3-5.894 5.946-3.248l87.81 87.811c2.647 2.646.367 6.915-3.247 5.946c-44.03-11.805-78.704-46.478-90.51-90.509m12.727-97.245c1.233-2.135 4.147-2.463 5.89-.719L192.556 233.3c1.744 1.744 1.417 4.658-.72 5.891a128 128 0 0 1-11.1 5.705c-1.43.65-3.11.322-4.22-.79L11.893 79.487c-1.111-1.112-1.439-2.79-.79-4.221a128 128 0 0 1 5.706-11.1M127.86 0C198.63 0 256 57.37 256 128.14c0 37.57-16.168 71.362-41.926 94.8c-1.487 1.354-3.768 1.264-5.19-.157L33.217 47.116c-1.421-1.422-1.51-3.703-.158-5.19C56.498 16.168 90.291 0 127.86 0"/></svg></span><span class="ig-n">Linear</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="lg3-SVGSBI7obaC" x1="98.031%" x2="58.888%" y1=".161%" y2="40.766%"><stop offset="18%" stop-color="#0052cc"/><stop offset="100%" stop-color="#2684ff"/></linearGradient><linearGradient id="lg3-SVGHifZlbzE" x1="100.665%" x2="55.402%" y1=".455%" y2="44.727%"><stop offset="18%" stop-color="#0052cc"/><stop offset="100%" stop-color="#2684ff"/></linearGradient></defs><path fill="#2684ff" d="M244.658 0H121.707a55.5 55.5 0 0 0 55.502 55.502h22.649V77.37c.02 30.625 24.841 55.447 55.466 55.467V10.666C255.324 4.777 250.55 0 244.658 0"/><path fill="url(#lg3-SVGSBI7obaC)" d="M183.822 61.262H60.872c.019 30.625 24.84 55.447 55.466 55.467h22.649v21.938c.039 30.625 24.877 55.43 55.502 55.43V71.93c0-5.891-4.776-10.667-10.667-10.667"/><path fill="url(#lg3-SVGHifZlbzE)" d="M122.951 122.489H0c0 30.653 24.85 55.502 55.502 55.502h22.72v21.867c.02 30.597 24.798 55.408 55.396 55.466V133.156c0-5.891-4.776-10.667-10.667-10.667"/></svg></span><span class="ig-n">Jira Cloud</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 247"><path fill="#e24329" d="m251.845 97.642l-.328-.986l-34.85-90.903c-.657-1.808-1.972-3.287-3.616-4.274Q210.586 0 207.627 0c-1.973 0-3.78.822-5.26 1.973a8.73 8.73 0 0 0-3.124 4.767l-23.506 71.999H80.56l-23.506-72c-.493-1.808-1.644-3.451-3.123-4.766C52.45.822 50.643 0 48.67 0s-3.781.329-5.425 1.48c-1.644.986-2.96 2.465-3.617 4.273L4.781 96.656l-.33.986c-10.355 26.959-1.479 57.37 21.535 74.794h.328c0 .164 53.096 39.944 53.096 39.944l26.3 19.89l15.946 12c3.78 2.96 9.205 2.96 12.986 0l15.945-12l26.3-19.89l53.424-39.944c23.014-17.425 31.726-47.835 21.37-74.794z"/><path fill="#fc6d26" d="m251.845 97.642l-.328-.986c-17.26 3.616-33.205 10.85-46.849 21.04c-.164 0-41.424 31.398-76.602 57.863a18377 18377 0 0 0 48.657 36.821l53.424-39.944c23.013-17.425 31.726-47.835 21.37-74.794z"/><path fill="#fca326" d="m79.245 212.38l26.301 19.89l15.945 12c3.78 2.96 9.206 2.96 12.986 0l15.945-12l26.301-19.89s-22.684-17.095-48.657-36.82c-26.136 19.725-48.82 36.82-48.82 36.82"/><path fill="#fc6d26" d="M51.465 117.697c-13.644-10.192-29.589-17.589-46.849-21.04l-.329.985c-10.356 26.959-1.479 57.37 21.534 74.794h.33c0 .164 53.094 39.944 53.094 39.944s22.685-17.095 48.821-36.82c-35.013-26.466-76.272-57.699-76.601-57.863"/></svg></span><span class="ig-n">GitLab</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="lg5-SVG6uMEBcPj" x1="9" x2="9" y1="16.97" y2="1.03" gradientTransform="scale(7.11111)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0078d4"/><stop offset=".16" stop-color="#1380da"/><stop offset=".53" stop-color="#3c91e5"/><stop offset=".82" stop-color="#559cec"/><stop offset="1" stop-color="#5ea0ef"/></linearGradient></defs><path fill="url(#lg5-SVG6uMEBcPj)" d="M120.89 28.445v69.262l-28.445 23.324l-44.09-16.07v15.93L23.395 88.25l72.746 5.688V31.574ZM96.64 31.93L55.82 7.11v16.285L18.348 34.418L7.109 48.852v32.785l16.075 7.11V46.718Zm0 0"/></svg></span><span class="ig-n">Azure Boards</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="#58b1e4" d="M256 64c0-35.345-28.652-64-63.998-64H64.007a63.8 63.8 0 0 0-45.255 18.743c-24.991 24.995-24.991 65.531 0 90.513l22.792 22.794C17.275 141.147 0 164.554 0 192c0 35.345 28.653 64 63.999 64h128.003a63.8 63.8 0 0 0 45.253-18.745c24.993-24.995 24.993-65.532 0-90.514l-22.792-22.794C238.726 114.853 256 91.443 256 64.001M36.31 219.702a39.17 39.17 0 0 1 26.055-66.826l78.296 78.304H63.996A38.93 38.93 0 0 1 36.31 219.7m183.387-55.393a39.17 39.17 0 0 1-27.695 66.865a39.17 39.17 0 0 1-27.695-11.472L36.31 91.698a39.174 39.174 0 0 1 .104-55.292a39.17 39.17 0 0 1 55.289-.105zm0-72.61a38.9 38.9 0 0 1-26.053 11.43L115.346 24.83h76.664a39.16 39.16 0 0 1 36.178 24.185a39.175 39.175 0 0 1-8.491 42.683"/></svg></span><span class="ig-n">Shortcut</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 237"><path fill="#f06a6a" d="M200.325 125.27c-30.749 0-55.675 24.927-55.675 55.677s24.926 55.677 55.675 55.677S256 211.696 256 180.947c0-30.75-24.926-55.677-55.675-55.677m-144.65.005C24.927 125.275 0 150.197 0 180.947s24.927 55.677 55.675 55.677c30.75 0 55.678-24.928 55.678-55.677c0-30.75-24.928-55.672-55.678-55.672m128-69.6c0 30.75-24.927 55.68-55.674 55.68c-30.75 0-55.676-24.93-55.676-55.68C72.325 24.928 97.25 0 128 0c30.747 0 55.673 24.93 55.673 55.674"/></svg></span><span class="ig-n">Asana</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><path fill="#62d84e" d="M64.378 6.776c26.175.253 49.579 16.363 59.161 40.723s3.426 52.097-15.562 70.115a12.72 12.72 0 0 1-16.592.968c-16.252-12.095-38.515-12.095-54.768 0a12.686 12.686 0 0 1-16.497-.857C.977 99.635-5.184 71.692 4.576 47.23S38.04 6.738 64.378 6.793m-.377 96.285a31.153 31.153 0 0 0 31.984-31.975C95.985 53.44 81.665 39.12 64 39.12S32.017 53.44 32.017 71.103a31.153 31.153 0 0 0 31.984 31.975"/></svg></span><span class="ig-n">ServiceNow</span></li></ul>
+      </div>
+      <div class="tile ig-p ig-w" data-r>
+        <div class="ig-hd"><h3>Coding agents</h3><p>Each project picks a writer and a reviewer. With Claude Code and Codex both signed in, new tasks go to whichever plan has usage left.</p></div>
+        <ul class="ig-l ig-a"><li><span class="ig-i" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg></span><span class="ig-n"><b>Claude Code</b><small>On your Claude plan</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" viewBox="2.5 2.5 19 19" xmlns="http://www.w3.org/2000/svg"><path d="M19.503 0H4.496A4.496 4.496 0 000 4.496v15.007A4.496 4.496 0 004.496 24h15.007A4.496 4.496 0 0024 19.503V4.496A4.496 4.496 0 0019.503 0z" fill="#fff"></path><path d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z" fill="url(#lg10-lobe-icons-codex-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lg10-lobe-icons-codex-_R_0_" x1="12" x2="12" y1="3" y2="21"><stop stop-color="#B1A7FF"></stop><stop offset=".5" stop-color="#7A9DFF"></stop><stop offset="1" stop-color="#3941FF"></stop></linearGradient></defs></svg></span><span class="ig-n"><b>Codex</b><small>On your ChatGPT plan</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z" fill="currentColor"/></svg></span><span class="ig-n"><b>Copilot CLI</b><small>On your Copilot plan</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22 24H2V0h20zM17 4.8H7v14.4h10z" fill="currentColor"/></svg></span><span class="ig-n"><b>OpenCode</b><small>Any model provider</small></span></li></ul>
+      </div>
+      <div class="tile ig-p ig-w" data-r>
+        <div class="ig-hd"><h3>Source control</h3><p>Each task returns as a draft with its receipt. Nothing merges until you accept it.</p></div>
+        <ul class="ig-l ig-a"><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 250"><path fill="#161614" d="M128.001 0C57.317 0 0 57.307 0 128.001c0 56.554 36.676 104.535 87.535 121.46c6.397 1.185 8.746-2.777 8.746-6.158c0-3.052-.12-13.135-.174-23.83c-35.61 7.742-43.124-15.103-43.124-15.103c-5.823-14.795-14.213-18.73-14.213-18.73c-11.613-7.944.876-7.78.876-7.78c12.853.902 19.621 13.19 19.621 13.19c11.417 19.568 29.945 13.911 37.249 10.64c1.149-8.272 4.466-13.92 8.127-17.116c-28.431-3.236-58.318-14.212-58.318-63.258c0-13.975 5-25.394 13.188-34.358c-1.329-3.224-5.71-16.242 1.24-33.874c0 0 10.749-3.44 35.21 13.121c10.21-2.836 21.16-4.258 32.038-4.307c10.878.049 21.837 1.47 32.066 4.307c24.431-16.56 35.165-13.12 35.165-13.12c6.967 17.63 2.584 30.65 1.255 33.873c8.207 8.964 13.173 20.383 13.173 34.358c0 49.163-29.944 59.988-58.447 63.157c4.591 3.972 8.682 11.762 8.682 23.704c0 17.126-.148 30.91-.148 35.126c0 3.407 2.304 7.398 8.792 6.14C219.37 232.5 256 184.537 256 128.002C256 57.307 198.691 0 128.001 0m-80.06 182.34c-.282.636-1.283.827-2.194.39c-.929-.417-1.45-1.284-1.15-1.922c.276-.655 1.279-.838 2.205-.399c.93.418 1.46 1.293 1.139 1.931m6.296 5.618c-.61.566-1.804.303-2.614-.591c-.837-.892-.994-2.086-.375-2.66c.63-.566 1.787-.301 2.626.591c.838.903 1 2.088.363 2.66m4.32 7.188c-.785.545-2.067.034-2.86-1.104c-.784-1.138-.784-2.503.017-3.05c.795-.547 2.058-.055 2.861 1.075c.782 1.157.782 2.522-.019 3.08m7.304 8.325c-.701.774-2.196.566-3.29-.49c-1.119-1.032-1.43-2.496-.726-3.27c.71-.776 2.213-.558 3.315.49c1.11 1.03 1.45 2.505.701 3.27m9.442 2.81c-.31 1.003-1.75 1.459-3.199 1.033c-1.448-.439-2.395-1.613-2.103-2.626c.301-1.01 1.747-1.484 3.207-1.028c1.446.436 2.396 1.602 2.095 2.622m10.744 1.193c.036 1.055-1.193 1.93-2.715 1.95c-1.53.034-2.769-.82-2.786-1.86c0-1.065 1.202-1.932 2.733-1.958c1.522-.03 2.768.818 2.768 1.868m10.555-.405c.182 1.03-.875 2.088-2.387 2.37c-1.485.271-2.861-.365-3.05-1.386c-.184-1.056.893-2.114 2.376-2.387c1.514-.263 2.868.356 3.061 1.403"/></svg></span><span class="ig-n"><b>GitHub</b><small>Draft pull requests</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 247"><path fill="#e24329" d="m251.845 97.642l-.328-.986l-34.85-90.903c-.657-1.808-1.972-3.287-3.616-4.274Q210.586 0 207.627 0c-1.973 0-3.78.822-5.26 1.973a8.73 8.73 0 0 0-3.124 4.767l-23.506 71.999H80.56l-23.506-72c-.493-1.808-1.644-3.451-3.123-4.766C52.45.822 50.643 0 48.67 0s-3.781.329-5.425 1.48c-1.644.986-2.96 2.465-3.617 4.273L4.781 96.656l-.33.986c-10.355 26.959-1.479 57.37 21.535 74.794h.328c0 .164 53.096 39.944 53.096 39.944l26.3 19.89l15.946 12c3.78 2.96 9.205 2.96 12.986 0l15.945-12l26.3-19.89l53.424-39.944c23.014-17.425 31.726-47.835 21.37-74.794z"/><path fill="#fc6d26" d="m251.845 97.642l-.328-.986c-17.26 3.616-33.205 10.85-46.849 21.04c-.164 0-41.424 31.398-76.602 57.863a18377 18377 0 0 0 48.657 36.821l53.424-39.944c23.013-17.425 31.726-47.835 21.37-74.794z"/><path fill="#fca326" d="m79.245 212.38l26.301 19.89l15.945 12c3.78 2.96 9.206 2.96 12.986 0l15.945-12l26.301-19.89s-22.684-17.095-48.657-36.82c-26.136 19.725-48.82 36.82-48.82 36.82"/><path fill="#fc6d26" d="M51.465 117.697c-13.644-10.192-29.589-17.589-46.849-21.04l-.329.985c-10.356 26.959-1.479 57.37 21.534 74.794h.33c0 .164 53.094 39.944 53.094 39.944s22.685-17.095 48.821-36.82c-35.013-26.466-76.272-57.699-76.601-57.863"/></svg></span><span class="ig-n"><b>GitLab</b><small>Draft merge requests</small></span></li></ul>
+      </div>
+      <div class="tile ig-p ig-w" data-r>
+        <div class="ig-hd"><h3>Chat apps</h3><p>Dokmio alerts you when a plan, question, failure or finished change needs you. In Slack and Discord, paired teammates answer from the alert.</p></div>
+        <ul class="ig-l ig-a"><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="#e01e5a" d="M53.841 161.32c0 14.832-11.987 26.82-26.819 26.82S.203 176.152.203 161.32c0-14.831 11.987-26.818 26.82-26.818H53.84zm13.41 0c0-14.831 11.987-26.818 26.819-26.818s26.819 11.987 26.819 26.819v67.047c0 14.832-11.987 26.82-26.82 26.82c-14.83 0-26.818-11.988-26.818-26.82z"/><path fill="#36c5f0" d="M94.07 53.638c-14.832 0-26.82-11.987-26.82-26.819S79.239 0 94.07 0s26.819 11.987 26.819 26.819v26.82zm0 13.613c14.832 0 26.819 11.987 26.819 26.819s-11.987 26.819-26.82 26.819H26.82C11.987 120.889 0 108.902 0 94.069c0-14.83 11.987-26.818 26.819-26.818z"/><path fill="#2eb67d" d="M201.55 94.07c0-14.832 11.987-26.82 26.818-26.82s26.82 11.988 26.82 26.82s-11.988 26.819-26.82 26.819H201.55zm-13.41 0c0 14.832-11.988 26.819-26.82 26.819c-14.831 0-26.818-11.987-26.818-26.82V26.82C134.502 11.987 146.489 0 161.32 0s26.819 11.987 26.819 26.819z"/><path fill="#ecb22e" d="M161.32 201.55c14.832 0 26.82 11.987 26.82 26.818s-11.988 26.82-26.82 26.82c-14.831 0-26.818-11.988-26.818-26.82V201.55zm0-13.41c-14.831 0-26.818-11.988-26.818-26.82c0-14.831 11.987-26.818 26.819-26.818h67.25c14.832 0 26.82 11.987 26.82 26.819s-11.988 26.819-26.82 26.819z"/></svg></span><span class="ig-n"><b>Slack</b><small>Alerts and replies</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 199"><path fill="#5865f2" d="M216.856 16.597A208.5 208.5 0 0 0 164.042 0c-2.275 4.113-4.933 9.645-6.766 14.046q-29.538-4.442-58.533 0c-1.832-4.4-4.55-9.933-6.846-14.046a207.8 207.8 0 0 0-52.855 16.638C5.618 67.147-3.443 116.4 1.087 164.956c22.169 16.555 43.653 26.612 64.775 33.193A161 161 0 0 0 79.735 175.3a136.4 136.4 0 0 1-21.846-10.632a109 109 0 0 0 5.356-4.237c42.122 19.702 87.89 19.702 129.51 0a132 132 0 0 0 5.355 4.237a136 136 0 0 1-21.886 10.653c4.006 8.02 8.638 15.67 13.873 22.848c21.142-6.58 42.646-16.637 64.815-33.213c5.316-56.288-9.08-105.09-38.056-148.36M85.474 135.095c-12.645 0-23.015-11.805-23.015-26.18s10.149-26.2 23.015-26.2s23.236 11.804 23.015 26.2c.02 14.375-10.148 26.18-23.015 26.18m85.051 0c-12.645 0-23.014-11.805-23.014-26.18s10.148-26.2 23.014-26.2c12.867 0 23.236 11.804 23.015 26.2c0 14.375-10.148 26.18-23.015 26.18"/></svg></span><span class="ig-n"><b>Discord</b><small>Alerts and replies</small></span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 239"><defs><linearGradient id="lg17-SVGCo9xpmZW" x1="17.372%" x2="82.628%" y1="-6.51%" y2="106.51%"><stop offset="0%" stop-color="#5a62c3"/><stop offset="50%" stop-color="#4d55bd"/><stop offset="100%" stop-color="#3940ab"/></linearGradient><path id="lg17-SVGhJCUgeMn" d="M136.93 64.476v12.8a32.7 32.7 0 0 1-5.953-.952a38.7 38.7 0 0 1-26.79-22.742h21.848c6.008.022 10.872 4.887 10.895 10.894"/></defs><path fill="#5059c9" d="M178.563 89.302h66.125c6.248 0 11.312 5.065 11.312 11.312v60.231c0 22.96-18.613 41.574-41.573 41.574h-.197c-22.96.003-41.576-18.607-41.579-41.568V95.215a5.91 5.91 0 0 1 5.912-5.913"/><circle cx="223.256" cy="50.605" r="26.791" fill="#5059c9"/><circle cx="139.907" cy="38.698" r="38.698" fill="#7b83eb"/><path fill="#7b83eb" d="M191.506 89.302H82.355c-6.173.153-11.056 5.276-10.913 11.449v68.697c-.862 37.044 28.445 67.785 65.488 68.692c37.043-.907 66.35-31.648 65.489-68.692v-68.697c.143-6.173-4.74-11.296-10.913-11.449"/><path d="M142.884 89.302v96.268a10.96 10.96 0 0 1-6.787 10.062c-1.3.55-2.697.833-4.108.833H76.68c-.774-1.965-1.488-3.93-2.084-5.953a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".1"/><path d="M136.93 89.302v102.222c0 1.411-.283 2.808-.833 4.108a10.96 10.96 0 0 1-10.062 6.787H79.48c-1.012-1.965-1.965-3.93-2.798-5.954a59 59 0 0 1-2.084-5.953a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".2"/><path d="M136.93 89.302v90.315c-.045 5.998-4.896 10.85-10.895 10.895H74.597a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".2"/><path d="M130.977 89.302v90.315c-.046 5.998-4.897 10.85-10.895 10.895H74.597a72.5 72.5 0 0 1-3.155-21.076v-68.703c-.143-6.163 4.732-11.278 10.895-11.43z" opacity=".2"/><path d="M142.884 58.523v18.753c-1.012.06-1.965.12-2.977.12s-1.965-.06-2.977-.12a32.7 32.7 0 0 1-5.953-.952a38.7 38.7 0 0 1-26.791-22.742a33 33 0 0 1-1.905-5.954h29.708c6.007.023 10.872 4.887 10.895 10.895" opacity=".1"/><use href="#lg17-SVGhJCUgeMn" opacity=".2"/><use href="#lg17-SVGhJCUgeMn" opacity=".2"/><path d="M130.977 64.476v11.848a38.7 38.7 0 0 1-26.791-22.743h15.896c6.008.023 10.872 4.888 10.895 10.895" opacity=".2"/><path fill="url(#lg17-SVGCo9xpmZW)" d="M10.913 53.581h109.15c6.028 0 10.914 4.886 10.914 10.913v109.151c0 6.027-4.886 10.913-10.913 10.913H10.913C4.886 184.558 0 179.672 0 173.645V64.495C0 58.466 4.886 53.58 10.913 53.58"/><path fill="#fff" d="M94.208 95.125h-21.82v59.416H58.487V95.125H36.769V83.599h57.439z"/></svg></span><span class="ig-n"><b>Microsoft Teams</b><small>Alerts</small></span></li></ul>
+      </div>
+      <div class="tile ig-p ig-w ig-next" data-r>
+        <div class="ig-hd"><h3>Coming soon</h3><p>More coding agents on your own sign-in.</p></div>
+        <div class="ig-row"><ul class="ig-l ig-3"><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 292"><path fill="#26251e" d="M250.894 69.075L134.06 1.622a12.14 12.14 0 0 0-12.133 0L5.101 69.075A10.2 10.2 0 0 0 0 77.911v136.02a10.21 10.21 0 0 0 5.1 8.835l116.834 67.453a12.14 12.14 0 0 0 12.132 0L250.9 222.766a10.2 10.2 0 0 0 5.1-8.836V77.911a10.21 10.21 0 0 0-5.1-8.836zm-7.34 14.288L130.77 278.712c-.763 1.316-2.775.778-2.775-.746V150.053a7.17 7.17 0 0 0-3.582-6.203L13.64 79.897c-1.317-.763-.779-2.776.746-2.776h225.57c3.203 0 5.205 3.472 3.603 6.248h-.005z"/></svg></span><span class="ig-n">Cursor CLI</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 268"><path d="m207.4 55.379l1.467 3.712c1.958 4.95 3.89 9.917 5.466 15.018c2.27 7.279 3.662 14.758 5.097 22.226c1.08 5.609 2.026 11.24 3.228 16.816c1.736 8.035 3.661 16.026 5.498 24.04c2.07 9.036 4.451 17.973 7.011 26.877c1.135 3.95 2.148 7.935 3.139 11.93c1.224 4.853 2.248 9.75 2.826 14.725c.345 3.094.735 6.199.813 9.315c.122 3.26.067 6.533-.19 9.794c-.411 4.596-1.112 9.103-2.515 13.488a55.9 55.9 0 0 1-10.183 18.353l-1.447 1.736l.2.256c.48-.256.98-.456 1.414-.757c2.226-1.536 4.151-3.417 5.91-5.453c4.452-5.12 8.024-10.83 10.85-17.017a39.95 39.95 0 0 0 3.618-19.143c-.267-4.718-1.08-9.281-3.339-13.5c-.145-.3-.167-.667-.334-1.346c.557.39.913.534 1.124.801c1.191 1.447 2.449 2.872 3.506 4.43c3.673 5.498 5.12 11.708 5.409 18.252a41.8 41.8 0 0 1-5.23 21.925c-4.007 7.29-9.873 12.687-16.984 16.76c-2.148 1.236-4.385 2.338-6.622 3.428c-1.748.868-2.76 2.349-3.54 4.062a5.8 5.8 0 0 0-.367 4.519c.145.5.2 1.024.145 1.547c-.056.857-.857 1.725-1.558 1.803c-.601.067-1.391-.479-1.67-1.291a13 13 0 0 1-.667-2.593c-.445-3.495-1.725-6.678-3.428-9.683a43.2 43.2 0 0 0-8.124-10.127a23.7 23.7 0 0 0-9.984-5.832a46.3 46.3 0 0 0-7.701-1.458c-.835-.09-1.67-.445-2.448.111c2.003.668 4.04 1.224 5.987 2.003c4.83 1.926 9.126 4.786 13.133 8.103c3.428 2.838 6.455 6.043 8.836 9.838c1.091 1.725 2.07 3.506 2.527 5.52c.3 1.369.467 2.782.745 4.174c.145.69-.022 1.213-.59 1.602c-.522.367-1.357.379-1.813-.111c-.39-.468-.69-.99-.89-1.558c-.335-.813-.424-1.77-.869-2.504a81.4 81.4 0 0 0-15.837-18.52c-1.78-1.524-3.662-2.893-5.976-3.594c-4.185-1.27-8.38-2.26-12.8-1.714c-2.37.278-4.751.356-7.122.59a17.84 17.84 0 0 0-8.191 3.094a57 57 0 0 0-9.282 8.013c-3.662 3.806-7.145 7.78-10.629 11.741c-1.513 1.725-2.938 3.55-3.494 5.91l-.134.567c-.1.479-.512.824-1.001.846h-3.45c-.512 0-.913-.534-.802-1.046c.256-1.202.501-2.404.78-3.606c.834-3.617 2.114-7.067 4.095-10.205c.267-.434.445-.98 1.157-.89l.112.545l.3.857c3.116-4.842 6.355-9.282 11.085-12.632c3.15-2.27 6.5-4.207 9.905-6.121a2.13 2.13 0 0 0-1.09-.023c-1.804.479-3.618.935-5.398 1.492c-4.474 1.38-8.503 3.672-12.354 6.299c-1.636 1.113-3.316 2.148-4.607 3.706a81.3 81.3 0 0 0-11.909 19.666a9.4 9.4 0 0 0-.445 1.335a.83.83 0 0 1-.801.623h-5.498c-.445 0-.69-.567-.4-.912c1.368-1.558 2.737-3.139 4.195-4.619c3.06-3.127 6.455-5.92 8.647-9.838c.3-.535.702-1.002 1.058-1.503c2.648-3.706 6.01-6.755 9.103-10.038c.913-.958 1.948-1.781 2.894-2.672c.323-.3.59-.634.88-.946l-.201-.278l-1.502.457c-.379.189-.78.345-1.136.556c-2.76 1.603-5.498 3.25-8.269 4.819c-4.54 2.56-9.181 4.886-13.455 7.913c-3.128 2.226-6.578 3.984-9.894 5.932c-.223.133-.49.167-.89.312c-.167-1.503 1.591-2.237 1.201-3.74c-.367.156-.712.223-.946.423c-1.235 1.068-2.526 2.115-3.65 3.294c-1.647 1.748-3.16 3.617-4.73 5.431a427 427 0 0 0-4.151 4.797a1.67 1.67 0 0 1-1.258.612H86.412c.067-.156.134-.311.178-.467c.312-1.002.946-1.914.924-3.116c-1.013-.2-1.803.01-2.36.857a50 50 0 0 0-1.513 2.392c-.111.178-.267.334-.467.334h-1.035c-.212 0-.323-.245-.19-.412c.79-.979 1.559-1.98 2.326-2.982c.012-.022-.066-.134-.133-.267c-.156.044-.334.066-.5.144a419 419 0 0 0-5.866 3.05c-.579.3-1.213.467-1.87.467H46.792c-.29 0-.434-.4-.212-.59c2.338-1.98 4.474-4.162 6.21-6.733c3.729-5.52 5.988-11.652 7.424-18.13c.044-.222-.034-.478-.067-1.012c-.412.534-.657.801-.846 1.113a21.6 21.6 0 0 1-3.717 4.618c-3.116 2.872-6.566 4.986-10.94 5.164c-3.306.134-6.544 0-9.627-1.413c-5.12-2.337-8.035-6.344-8.837-11.93c-.278-1.893-.189-1.904-2.025-2.438a39 39 0 0 1-13.333-6.489a25.5 25.5 0 0 1-8.993-12.576a39.7 39.7 0 0 1-1.78-13.856c.022-.378.178-.745.267-1.113c.356.256.512.479.556.735c.367 1.703.657 3.428 1.069 5.12c.957 3.95 2.86 7.39 5.742 10.238c2.872 2.85 6.355 4.664 10.128 5.921c3.984 1.313 7.98 1.536 11.908-.178a21 21 0 0 0 6.912-5.03c3.65-3.873 5.932-8.459 7.212-13.612c.1-.378.055-.79.077-1.224c-.166.067-.289.067-.333.123c-.345.556-.713 1.113-1.035 1.691c-3.161 5.587-7.557 9.872-13.311 12.632c-3.907 1.892-7.991 2.838-12.354 1.77a17.9 17.9 0 0 1-10.806-7.123a22.3 22.3 0 0 1-4.096-10.284a32.2 32.2 0 0 1 .223-9.86c.556-4.886 5.186-13.022 8.258-14.146c-.223.702-.39 1.247-.59 1.781c-.479 1.291-1.08 2.526-1.447 3.84a21.2 21.2 0 0 0-.556 9.126c.367 2.36 1.001 4.63 2.27 6.677c1.636 2.627 3.85 4.53 6.9 5.176c1.224.256 2.504.155 3.762.2a6.42 6.42 0 0 0 4.296-1.458c1.825-1.425 3.138-3.25 4.073-5.353c1.87-4.174 2.671-8.648 3.439-13.122c.557-3.294 1.035-6.61 1.48-9.938c.434-3.128.79-6.266 1.158-9.405c.29-2.582.534-5.164.823-7.746c.267-2.537.579-5.063.846-7.6c.267-2.527.523-5.065.768-7.602c.145-1.558.245-3.117.378-4.675l.412-4.64c.245-2.783.457-5.565.724-8.325c.089-.913-.223-1.47-1.002-1.97a27.4 27.4 0 0 1-5.476-4.652c-1.113-1.213-2.092-2.538-3.138-3.807c-.39-.467-.623-1.08-1.291-1.313a23.3 23.3 0 0 0 3.06 6.644c.668 1.024 1.458 1.96 2.182 2.95c.7.957 2.025 1.28 2.604 2.515c-.312.033-.512.111-.668.067c-.823-.19-1.636-.4-2.448-.635a30.1 30.1 0 0 1-14.324-9.115c-4.84-5.42-7.3-11.975-7.901-19.175c-.345-3.93-.301-7.88.155-11.798c.802-6.7 2.449-13.199 5.009-19.42c1.725-4.185 3.761-8.247 5.854-12.265c2.281-4.374 5.186-8.347 8.514-11.975c5.698-6.221 12.286-11.396 19.209-16.115c7.98-5.454 16.449-9.994 25.341-13.723c5.765-2.426 11.586-4.607 17.63-6.143C99.8 3.649 107.09 1.824 114.57.878c2.548-.334 5.097-.645 7.657-.779a75 75 0 0 1 7.567 0c2.75.111 5.51.267 8.236.69c4.463.712 8.881 1.747 13.244 3.038c5.153 1.536 10.24 3.328 15.092 5.688a81.4 81.4 0 0 1 32.809 29.403c3.25 5.22 5.965 10.718 8.224 16.46M101.681 254.07c-.78.668-1.636 1.235-2.304 2.003c-2.649 3.005-5.164 6.11-7.434 9.671l-.49 1.202c.4-.1.768-.322 1.035-.634c1.936-2.114 3.906-4.207 5.776-6.388c1.158-1.358 2.17-2.838 3.205-4.296c.267-.378.334-.89.512-1.336zm-4.096-26.31c.312.646.479 1.08.712 1.458c1.67 2.693 3.35 5.364 5.009 8.058c1.513 2.448 3.071 4.874 4.44 7.412c.757 1.39 1.169 2.971 1.736 4.496c.857.3 1.559-.2 2.249-.534c3.227-1.503 6.443-3.05 9.649-4.585c2.37-1.125 4.863-2.07 7.078-3.45c3.862-2.393 7.568-5.064 11.33-7.624c.167-.111.289-.312.467-.512c-.256-.212-.423-.412-.623-.49c-3.194-1.235-5.865-3.339-8.57-5.364a59 59 0 0 1-5.631-4.674a19.7 19.7 0 0 1-4.563-7.268c-.211-.544-.5-1.054-.832-1.73a61 61 0 0 0-7.26 6.594l-4.117 4.296a10.7 10.7 0 0 1-4.196 2.782a15.3 15.3 0 0 1-5.197 1.001c-.49 0-.969.067-1.68.134m-43.914-9.086l-.17.472a37.7 37.7 0 0 1-6.176 11.24c-2.226 2.783-5.064 4.586-8.48 5.487c-2.56.668-5.165.846-7.791.78c-.534-.023-1.08.022-1.758.055c.178.445.233.735.389.946c1.113 1.614 2.56 2.738 4.452 3.283c1.747.512 3.517.379 5.542.256a12.04 12.04 0 0 0 5.398-2.604c2.649-2.215 4.474-5.053 5.965-8.147c1.948-4.04 2.938-8.358 3.806-12.732c.112-.59.09-1.224.123-1.825c-.572.916-.957 1.848-1.3 2.79m167.995-54.073l-.367.245l.077.28c.066.24.136.513.223.91c.268 1.726.568 3.45.802 5.165c.334 2.437.745 4.863.868 7.312c.19 3.828.3 7.668-.156 11.496c-.412 3.506-.701 7.045-1.29 10.529a68.4 68.4 0 0 1-5.12 16.894c-.09.2-.112.434-.223.913c.523-.334.857-.468 1.09-.713c.947-.923 1.893-1.858 2.76-2.838c3.017-3.394 5.098-7.345 6.634-11.608c2.003-5.542 2.537-11.251 1.614-17.039c-1.147-7.234-3.673-14.056-6.645-20.934c-.089-.2-.178-.412-.267-.612M57.832 102.311c.278.545.735 1.002.334 1.814c-3.16.668-6.433 1.325-9.794 2.838c.657.423 1.08.668 1.47.968c.467.357 1.246.646 1 1.336c-.11.367-.834.534-1.301.801c.189.111.478.234.745.4c1.848 1.136 3.673 2.305 4.975 4.096c1.536 2.137 2.549 4.497 2.093 7.168c-.88 5.22-3.406 9.46-7.68 12.598c-.6.445-1.18.924-1.791 1.358a2.71 2.71 0 0 0-1.147 2.727c.111.745.312 1.48.612 2.17c.924 2.181 2.449 3.895 4.174 5.476c.924.845 1.77 1.825 2.47 2.86a4.12 4.12 0 0 1 .279 4.196c-.256.556-.557 1.101-.846 1.647c-.334.667-.312 1.235.245 1.803c.456.467.89.99 1.246 1.535c.423.646.868.88 1.636.557a5.44 5.44 0 0 1 3.706-.067c1.781.512 3.361 1.402 4.942 2.337a86 86 0 0 0 4.452 2.438c.745.39 1.558.556 2.437.289c.79-.245 1.38.111 1.614.846c.222.712-.034 1.202-.824 1.547c-.779.334-1.525.701-2.326.98c-1.113.389-2.237.812-3.495.856c-.144-1.19 1.225-.98 1.414-1.77c-2.293-1.402-7.156-1.613-8.915-.378c.701 1.247.39 2.337-1.068 3.484c-1.447-1.113-.278-2.248.022-3.34a2.3 2.3 0 0 0-.479-.044a2.33 2.33 0 0 0-2.292 1.937c-.167 1.124.745 2.404 1.98 2.493c1.203.078 2.427-.056 3.629-.134c.668-.055 1.336-.3 2.215 0c-1.147 1.37-2.76 1.414-3.973 2.115c.022.556.779.957.211 1.458c-.59.534-1.057-.011-1.469-.334c-.89-.701-1.78-1.402-2.57-2.193a5.27 5.27 0 0 1-1.748-3.46a5.7 5.7 0 0 0-.479-1.915c-.356-.824-.356-1.525.367-2.115c-.2-.333-.311-.59-.5-.8a13.8 13.8 0 0 1-2.182-4.108c-.59-1.524-.512-2.938.535-4.24c.267-.334.556-.668.712-1.057a7.3 7.3 0 0 0 .523-1.87c.19-1.836-.712-3.194-2.026-4.307c-2.07-1.736-4.006-3.584-5.12-6.132c-.055-.123-.266-.19-.41-.29c-.123.19-.268.3-.28.423c-.21 2.06-.5 4.118-.578 6.2c-.156 4.195.646 8.268 1.803 12.286c1.313 4.563 3.216 8.881 5.431 13.055a1207 1207 0 0 0 9.037 16.694c.612 1.09 1.447 2.103 2.315 3.005c2.204 2.248 5.03 3.027 8.058 3.038c2.248 0 4.496-.067 6.733-.29c3.283-.333 6.566-.812 9.838-1.257c2.037-.278 4.063-.634 6.1-.89c2.336-.29 4.228.812 5.809 2.337c1.78 1.736 3.394 3.64 4.975 5.565c2.448 2.949 4.418 6.232 6.165 9.649c.557 1.09.78 1.113 1.636.334c1.447-1.347 2.894-2.694 4.385-4.007c.746-.657.98-1.335.746-2.37a39.5 39.5 0 0 1-.946-8.86c.022-1.747.067-3.494.2-5.241c.167-2.493.334-5.009.668-7.48a664 664 0 0 1 4.029-25.575c.968-5.486 2.025-10.95 2.982-16.438c.668-3.861 1.314-7.723 1.803-11.607c.379-3.039.613-6.122.702-9.182c.122-3.695.033-7.401.022-11.107c0-.857.044-1.725-.111-2.56c-.312-1.58-.112-1.725-1.803-2.115a66 66 0 0 0-6.756-1.19c-1.625-.2-2.304-.59-2.46-2.115c-.066-.545-.278-1.09-.456-1.625c-.1-.278-.267-.534-.512-1.002l-.278 2.939c-.1 1.068-.323 1.29-1.413 1.28c-.613 0-1.225-.09-1.826-.09c-5.297 0-10.595-.089-15.87.357c-1.057.089-1.925-.167-2.515-1.147c-.446-.734-.98-1.402-1.492-2.07c-.7-.935-.957-1.035-2.025-.668a346 346 0 0 0-6.477 2.338a30.3 30.3 0 0 0-7.513 4.385a10.8 10.8 0 0 1-3.595 1.87c-.367.11-.779.088-1.413.144c.223-.735.267-1.269.523-1.67c.712-1.168 1.503-2.28 2.282-3.405c.256-.367.545-.701.812-1.057l-.167-.256l-2.237.412c-1.625.445-3.294.779-4.863 1.357c-1.648.59-2.96.256-4.296-.801a40.3 40.3 0 0 1-8.158-8.748l-1.035-1.469a2.9 2.9 0 0 0 .2 1.703a488 488 0 0 0 4.218 8.347m91.205 89.703l-1.636 1.001l-4.893 2.973q-1.223.745-2.441 1.501a33 33 0 0 0-3.005 2.093c-.946.779-1.38 1.791-.801 3.027c.523 1.113 1.035 2.226 1.636 3.272c.523.89 1.38 1.536 2.37 1.636c1.224.111 2.538.133 3.74-.134c2.415-.556 4.14-2.281 5.876-3.973a3.24 3.24 0 0 0 .968-3.428c-.512-2.003-.879-4.062-1.313-6.088c-.122-.578-.3-1.146-.5-1.88m-6.477-16.683a457 457 0 0 0-4.841 14.724c.4-.111.6-.111.745-.2c2.905-1.781 5.81-3.606 8.737-5.387c.6-.367.79-.868.723-1.536a278 278 0 0 1-.378-4.374l-.757-9.86c-.089-1.147-.223-2.293-.323-3.45c-.1 0-.189-.023-.29-.045c-1.335 3.239-2.28 6.644-3.616 10.128m38.207-100.732l-.3.111l1.101 3.183a386 386 0 0 1 2.671 7.947l6.455 21.724c2.081 7.012 4.14 14.045 6.21 21.068c1.27 4.251 2.616 8.48 3.818 12.754c.801 2.86 1.402 5.776 2.07 8.893c.49 2.292.968 4.596 1.413 7.122c.379 1.18.256 2.516.857 3.617l.279-.066l-.757-4.03c-.423-2.292-.857-4.585-1.258-7.1c-.167-.779-.323-1.569-.512-2.348c-1.057-4.407-1.97-8.859-3.227-13.21c-2.182-7.624-4.597-15.181-6.878-22.771c-1.837-6.11-3.584-12.243-5.431-18.341c-.768-2.527-1.67-5.009-2.516-7.735l-1.302-3.74c-.412-1.19-.834-2.404-1.28-3.583c-.445-1.18-.935-2.338-1.413-3.495m-122.59 84.594c-.701-.011-1.28.156-1.491.924a3.89 3.89 0 0 0 4.563.133a50 50 0 0 0-3.072-1.057m1.47-13.2c.033.157-.223.368-.446.557a140 140 0 0 1-3.94-3.238c-.122-.112-.178-.3-.278-.468c1.413-.434 3.172.223 4.151 1.592c.312.423.4 1.024.512 1.558m-13.49-11.385l.302-.137c.612-.288.615-.383.644-1.142c-.289-.301-.634-.535-.834.022c-.134.356-.078.779-.112 1.257m.373-12.877l.006.212c.056 1.692.111 3.406.29 5.086c.122.846.366 1.659.734 2.427c.679 1.513 1.747 1.858 3.205 1.124c.612-.3.668-.601.278-1.225c-.5-.768-.98-1.558-1.435-2.348c-.167-.757-.735-1.458-.368-2.304c.445-1.001-.846-1.29-.823-2.114v-1.57c-.034-.422-.067-.968-.624-.923c-.4.067-.745.29-.979.623a2.15 2.15 0 0 0-.284 1.012m48.485-14.835c-1.28-.423-2.37-.857-3.505-1.09c-2.783-.557-2.783-.512-3.25-.156l6.388 1.602c3.06 1.547 6.121 3.072 9.16 4.641c.467.245 1.001.635 1.19 1.091c.29.668.701.846 1.302.801c.735-.066 1.47-.189 2.371-.3l-.445.957c.567.89 1.58.223 2.404.712c-.824 1.447-2.75 1.002-3.717 2.215l.678.824l-1.335.968c0 1.18-.423 1.87-3.406 2.704l.29.946l-2.182.468l.78 1.38h-2.783l-.078 1.524c-.901-.11-1.792-.2-2.715-.3l-.59 1.369c-.3-.09-.579-.123-.813-.256c-.745-.423-1.424-.623-2.17.067c-.211.189-.701.156-1.035.089c-.29-.067-.556-.323-.779-.468c-1.224 1.058-1.224 1.058-2.315.034c-.634.512-1.335.823-2.07.122c-.701.3-1.369-.222-1.981-.156c-.779.078-1.08-.39-1.48-.779l-1.447.368c-.145-2.627-2.16-2.115-3.784-2.26c.056-.801.556-1.024 1.057-1.046a5.3 5.3 0 0 1 1.77.245c1.825.556 3.561 1.335 5.52 1.536c2.26.234 4.507.323 6.689-.167c2.95-.657 5.787-1.658 7.868-4.062c.546-.624.924-1.414 1.302-2.17c.212-.423.223-.935-.222-1.292a15.6 15.6 0 0 0-4.252-2.415c.267 1.336-.345 2.026-1.28 2.46c0 .156-.044.278 0 .334c.89 1.28.935 1.78-.077 2.971a15.6 15.6 0 0 1-2.427 2.349c-2.148 1.68-5.264 1.435-7.134-.557a15 15 0 0 1-1.48-1.691c-.868-1.191-.846-1.202-.367-2.627c-1.836-.89-1.425-2.515-1.157-4.051c.089-.557.311-1.069.545-1.814c-.445.156-.746.189-.968.356a9.93 9.93 0 0 0-3.517 3.973c-.078.178-.112.379-.223.523c-.133.167-.378.423-.5.39c-.223-.067-.412-.3-.557-.501c-.09-.134-.078-.356-.134-.634h-1.402l.59-1.915c-.145-.178-.29-.367-.434-.545l1.224-3.16c-.668.289-1.013.489-1.38.567c-.334.078-.712 0-1.057 0c0-.345-.112-.78.044-1.024c1.659-2.449 3.395-4.763 6.6-5.298c2.17-.356 4.34-.667 6.544-.556a6 6 0 0 1 1.647.29a229 229 0 0 1 6.689 2.492c.312.112.556.4.835.612l-.145.3a89 89 0 0 1-2.894-.99m-16.404 13.166l-.018-.208c-.018-.336.038-.602.418-.482c.178.067.379.535.312.746c-.111.445-.423.356-.712-.056m-36.76-7.568c.378.969.778 1.926 1.28 2.827c.712 1.302 1 1.391 2.336.857a7.3 7.3 0 0 1 3.74-.59c2.248.245 3.973 1.514 5.61 2.939l1.023.856c.078-.066.156-.144.245-.2c-.212-1.168-.39-2.515-1.658-2.938c-1.748-.59-3.606-.835-5.654-1.302l-2.671-.056c2.67-1.88 5.03-.49 7.646.1c-.701-1.28-1.703-1.636-2.56-2.148c-.913-.556-1.892-1.023-2.782-1.602c-.668-.412-1.336-.89-.802-1.914a9.6 9.6 0 0 0-5.197 1.413c-.846.5-.935.779-.557 1.758m111.705 4.096c.968.29 1.67.512 2.582.723c.49-.167.979-.333 1.446-.512c3.406-1.268 6.79-1.28 10.061.345c1.403.702 2.638.446 4.074-.055c-.223-.345-.334-.601-.501-.79a11 11 0 0 0-4.986-3.039c-1.558-.49-3.16-.267-4.741-.334c-2.56-.1-4.752.902-6.767 2.36c-.378.29-.668.723-1.168 1.302M77.843 73.63l1.321 5.362c.443 1.787.893 3.57 1.372 5.345c1.157 4.307 3.005 8.347 5.075 12.276c.223.412.679.89 1.09.968c.98.122 1.97-.078 2.816-.568l-5.253-9.348c-2.56-4.986-4.507-10.24-6.444-15.514c-.1.49-.089.99.023 1.48m71.625 2.793l.226.057c1.358.311 2.226 1.168 2.448 2.793c-.033 1.135-.668 1.937-1.435 2.671a11.8 11.8 0 0 0-2.983 3.985c.345-.056.668-.2.924-.434c.89-.958 1.803-1.915 2.615-2.95a6.23 6.23 0 0 0 1.447-3.706c.1-.556.245-1.113.267-1.67c.078-1.38-.19-1.669-1.592-1.869c-.278-.044-.545-.156-.812-.167c-.913-.078-1.391-.701-1.525-1.458c-.367-2.203-.044-3.95 2.75-4.54c.956-.2 1.936-.334 2.893-.468c1.758-.256 3.506-.59 5.264-.746c1.558-.133 2.115.368 2.515 1.859c.09.323.2.634.234.968c.211 1.992-.09 2.504-1.57 3.205c-.3.145-.611.268-.867.468c-.256.19-.457.445-.568.746c-.434 1.602.812 4.251 2.293 4.952l7.49 3.562c.256.122.556.166.834.255l.2-.289c-.166-.089-.355-.145-.489-.267a25.7 25.7 0 0 0-6.054-3.561a59 59 0 0 0-1.926-.835a2.28 2.28 0 0 1-1.402-2.126c-.033-.946.5-1.714 1.425-2.081l.656-.278c1.102-.49 1.313-.846 1.247-2.081a5 5 0 0 0-.09-.702c-.745-3.272-1.368-6.566-2.28-9.793a105.4 105.4 0 0 0-9.194-22.66a83 83 0 0 0-15.47-20.088a50.4 50.4 0 0 0-13.099-9.17a40.9 40.9 0 0 0-11.307-3.651a70 70 0 0 0-7.924-.824a35.6 35.6 0 0 0-6.711.379a62 62 0 0 0-7.79 1.691c-3.195.89-6.333 2.004-9.483 3.039c-.445.144-.824.423-1.224.645c.311.156.556.2.779.156c3.194-.757 6.455-.946 9.716-1.002c1.491-.022 2.994.1 4.474.279c2.114.267 4.251.534 6.344 1.001c5.075 1.158 9.727 3.339 14.078 6.188c5.164 3.406 9.883 7.345 13.99 11.998c2.281 2.582 4.396 5.286 6.232 8.224c1.892 3.05 3.506 6.244 4.997 9.527c3.039 6.689 5.075 13.711 6.678 20.878c.445 1.926.779 3.873 1.113 5.832c.176 1.08.653 1.763 1.666 2.058M33.782 44.16l-.118.116a6 6 0 0 1-.383.33l-4.04 3.94c-.98.945-1.892 1.98-2.96 2.815c-3.161 2.448-4.73 5.898-6.055 9.515c-.1.256-.122.524-.078.79c.145.613.367 1.203.579 1.87l.823.29c-.189.623-.333 1.168-.523 1.691c-.645 1.826-1.313 3.64-1.947 5.465c-.056.167.089.4.211.857c.89-1.948 1.759-3.673 2.504-5.442c2.538-6.055 5.387-11.953 9.115-17.373c1.002-1.48 2.026-2.96 3.15-4.463c.044-.067.078-.145.245-.334c.01-.178.033-.356.167-.445l.089-.19a.63.63 0 0 1-.334.134c-.145.156-.29.3-.445.434m-2.193 8.692c-1.491-.311-2.537.178-3.194 1.592c-.99 2.08-2.081 4.118-3.038 6.232c-.546 1.202-1.225 2.404-1.314 4.007c.902.033 1.714.078 2.538.089h2.537c-.244.99-.534 1.97-.879 2.938c-.111.579-.245 1.146-.367 1.725l.223.044c.2-.511.411-1.023.745-1.702c.735-1.58 1.447-3.172 2.226-4.741c.223-.446.378-1.113 1.291-1.024c0 .478.045.935 0 1.38c-.056.5-.19 1.001-.312 1.591c1.57.479.958 1.937 1.28 2.994c1.136-.245 1.158-2.17 2.76-1.603v2.282l.19.022l4.885-11.786c-1.446 0-2.737-.222-3.984.367c-.267.123-.645-.01-1.202-.044c.835-1.67 1.547-3.094 2.348-4.641c.067-.145.167-.29.279-.4c0-.168-.011-.335.089-.424l.066-.222c-.055.067-.11.122-.311.189c-.045.134-.1.267-.29.5a.94.94 0 0 1-.356.368c-1.369 1.747-1.001 1.825-2.871 1.18c-.88-.3-.868-.312-.523-1.603c.311-.512.623-1.035 1.09-1.67c0-.177-.01-.355.078-.467l.067-.167c-.044.045-.1.09-.311.156c-.056.145-.123.278-.345.523c-.434.646-.89 1.258-1.38 1.859c-.535.779-1.291.612-2.015.456m27.1-10.205v-.225l-.032.043c-.04.04-.109.078-.257.115c-1.046 1.391-2.16 2.738-3.116 4.196c-1.726 2.648-3.35 5.353-5.02 8.046c-1.558 2.493-3.84 4.096-6.4 5.353c-.188.09-.444.067-.878.123c.133-.657.178-1.213.367-1.703A68 68 0 0 1 45.9 52.83l-.077-.223a1.4 1.4 0 0 1-.39.279c-.312.556-.612 1.113-1.035 1.825c-2.894 4.719-4.93 9.093-4.92 10.573c.268.044.535.122.813.144c1.97.145 2.093.078 2.894-1.836c.334-.779.857-1.335 1.636-1.67l1.948-.778c.49-.2.946-.635 1.624-.357c.034.557-.11 1.225.156 1.614c.468.69.49 1.391.523 2.148c.023.546.19 1.09.29 1.636c.322-.378.434-.723.556-1.08c1.58-4.34 3.083-8.703 4.764-13.02c1.112-2.85 2.448-5.61 3.672-8.414c.145-.334.145-.746.334-1.024m44.546-2.921l.072.26c.467 1.781 1.046 3.54 1.38 5.343c.267 1.48.256 3.005.311 4.518c0 .368-.211.746-.356 1.225c-1.046-.646-.523-1.759-1.18-2.393h-1.39c-.168.801-.112 1.691-.513 2.226c-.734.946-1.725 1.714-2.626 2.526c-.479.423-.868.2-1.146-.278l-.512-.969c-.724.39-1.303.768-1.915 1.035c-1.29.568-2.615 1.058-3.895 1.637c-.946.422-1.002.59-.779 1.636c.156.834.378 1.647.523 2.481c.145.802.557 1.213 1.369 1.38c2.593.557 5.142 1.28 7.312 2.95c.645-1.136.645-1.136 1.87-1.68c.334-.157.667-.335 1.024-.468c.89-.334 1.28-.19 1.669.667c.256.535.456 1.091.735 1.759c.667-1.558-.468-2.972.189-4.63c1.747 2.003 2.67 4.34 4.173 6.31a2.6 2.6 0 0 0 .245-1.09c.022-1.38 0-2.75.022-4.13c0-.378.145-.745.223-1.112l.356-.034c1.224 1.726 1.447 3.94 2.515 5.788a34 34 0 0 0-.111-4.363c-.045-.5 0-.824.556-.98c.89.401 1.291 1.559 2.393 1.76c-.334-3.061-4.707-12.655-8.881-18.197c-1.269-1.414-2.226-3.117-3.784-4.296l-.011.01c0 .401.071.76.162 1.109M73.858 62.613l-.467-16.25l-.256.445a3 3 0 0 0-.156.301c-.679 2.06-1.391 4.118-2.003 6.188c-.345 1.169-.968 1.881-2.17 2.115c-1.002.211-1.981.579-2.983.812c-.423.1-.99.167-1.313-.033c-.267-.178-.278-.768-.4-1.18c-.713.846-.914.969-1.893.523c-1.48-.69-2.916-1.502-4.374-2.237c-.534-.278-1.035-.7-1.892-.333c-.478 1.335-1.012 2.782-1.524 4.25c-1.102 3.117-.969 2.694 1.057 5.043c.512.534 1.135.333 1.714.256c.6-.1 1.18-.334 1.78-.401c1.447-.145 2.894-.89 4.085-.167c2.27-.712 4.307-1.358 6.355-1.981c.556-.167.99.056 1.269.6c.244.468.378 1.036.912 1.348c.423-.624-.145-1.425.701-1.982zm3.606-3.272l.868-.557c.58.4.902.98 1.703.98c2.282-.023 4.563.155 6.856.133c1.102-.011 1.758.468 2.281 1.336c.2.334.267.857.98.734l-.89-4.385c-.557-2.17-.947-4.396-1.915-6.555c-.634.634-1.269.757-2.003.512a7.7 7.7 0 0 0-1.503-.312c-2.448-.311-4.896-.656-7.345-.89l-.011.011c-1.068-.111-1.19.111-1.224 1.202c-.023.423-.034.868.022 1.28c.334 2.226 1.102 4.296 1.936 6.344c.023.066.134.111.245.167m114.199-17.006c-.524-.367-.98-.913-1.247-.835c-1.302.39-1.825-.634-2.526-1.28a54 54 0 0 1-3.183-3.227l-1.158-1.258c-.089.067-.167.145-.256.212c.39.512.78 1.035 1.224 1.736c.446.712.935 1.413 1.358 2.148c.379.645.724 1.313.345 2.281c-.912-.11-1.825-.211-2.738-.356c-.667-.111-1.124 0-1.38.78c-.345 1.09-.411 1.068-1.669 1.001c.223.467.4.89.634 1.291c.457.824.334 1.536-.333 2.181c-.668.668-1.314 1.358-1.982 2.015a1.95 1.95 0 0 1-2.058.512c-2.471-.68-4.975-1.258-7.457-1.937c-.356-.1-.701-.445-.957-.757c-.334-.445-.579-.968-.89-1.446c-.49-.78-1.002-1.536-1.514-2.304a2 2 0 0 0-.156 1.168c.134 1.414.334 2.816.39 4.23c.055 1.112-.268 1.335-1.347 1.157c-1.158-.19-2.293-.445-3.45-.646c-.712-.133-1.458-.311-2.248.334l.901 2.315c1.002 0 1.848-.111 2.638.023a9.1 9.1 0 0 1 5.097 2.793c.868.924 1.714 1.87 2.682 2.894l.2-.056c-.044-.067-.088-.145-.11-.445c.155-.623-.69-1.313.2-1.981c.345.334.712.634.979 1.001a32 32 0 0 1 1.88 2.86l.991 1.57l.267-.145c-1.58-3.461-3.171-6.933-4.752-10.395c.612.078.924.078 1.202.178c2.148.78 4.285 1.58 6.422 2.404c.823.312 1.636.668 2.437 1.047c.69.311 1.247.2 1.747-.368a89 89 0 0 1 1.714-1.858c.557-.568 1.058-.512 1.47.156c.178.278.289.59.445.89c.79 1.536 1.591 3.083 2.415 4.819l1.77 3.428l.277-.123c-.49-1.18-.779-2.426-1.535-3.717c-.635-2.025-1.87-3.85-2.293-6.065c1.514.378 4.029 3.628 6.31 8.146l.635.824l.2-.123a17 17 0 0 1-.579-1.413c-.512-1.614-1.08-3.228-1.513-4.852c-.245-.924-.4-1.926.245-2.894l1.213.645l-.29-2.303l.3-.178c.246.222.557.4.724.667c.813 1.202 1.592 2.449 2.393 3.673c.111.178.323.323.479.479c-.401-2.415-2.226-4.23-2.55-6.967l1.726 1.246c.156-1.847.134-3.55.467-5.175c.357-1.758-.256-3.305-.7-4.953c.266.045.4.067.611.279c1.024 1.38 2.037 2.77 3.083 4.129c.223.3.557.523.768.968l.445.701l.212-.167a3.3 3.3 0 0 1-.59-.912a312 312 0 0 1-3.695-5.454c-2.46-3.461-4.04-5.197-5.398-5.798c.99 1.814 1.725 3.517 1.547 5.464c-.178 1.87.29 3.806-.49 5.743m-73.41-2.95l-4.095.969c1.001 1.547.356 2.638-.579 3.684c-.556.634-1.024 1.358-1.591 1.98c-.412.446-.512.869-.2 1.403l1.78 3.06c.323.535.801.735 1.424.713c.846-.033 1.692 0 2.538-.011c1.291-.034 2.404.245 3.06 1.525c.067.155.223.267.49.578c.045-.656-.033-1.09.112-1.447c.178-.445.445-1.101.8-1.202c.936-.255 1.926-.267 2.894-.333c.145-.012.301.2.446.322l.79.724c.211-1.224-.913-2.204-.267-3.45l1.402.445c-.29-1.37-.779-2.727-.79-4.073c0-1.37.567-2.705 1.28-4.007c1.19.69 1.78 1.736 2.604 2.816c2.037 2.949 4.007 5.932 5.498 9.282c1.836-.869 3.005.756 4.53.979c-.034-1.18-1.48-4.908-2.193-5.476a1.6 1.6 0 0 0-1.135-.311c-.668.122-1.325.434-2.126.7c-.278-.433-.623-.867-.857-1.357a44 44 0 0 0-5.264-8.714c-.846-1.046-1.78-2.026-2.538-2.894l-4.351 3.172c-.545.39-1.046.334-1.47-.19l-1.88-2.303c-.278-.334-.59-.657-1.08-1.202c-.033 1.792 1.024 3.06.768 4.619"/></svg></span><span class="ig-n">Hermes Agent</span></li><li><span class="ig-i" aria-hidden="true"><svg focusable="false" viewBox="19 19.5 142 142" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="#3186FF"/><mask id="agy-mask0" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="22" y="28" width="136" height="125"><path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="white"/></mask><g mask="url(#agy-mask0)"><g filter="url(#agy-filter0)"><ellipse cx="36.6225" cy="43.0872" rx="36.6225" ry="43.0872" transform="matrix(-0.112784 0.99362 -0.99362 -0.112781 106.557 -26.4847)" fill="#FFE432"/></g><g filter="url(#agy-filter1)"><ellipse cx="155.163" cy="54.9292" rx="47.4118" ry="48.4541" transform="rotate(76.9243 155.163 54.9292)" fill="#FC413D"/></g><g filter="url(#agy-filter2)"><ellipse cx="14.6006" cy="65.4425" rx="49.5515" ry="64.192" transform="rotate(74.1257 14.6006 65.4425)" fill="#00B95C"/></g><g filter="url(#agy-filter3)"><ellipse cx="14.6006" cy="65.4425" rx="49.5515" ry="64.192" transform="rotate(74.1257 14.6006 65.4425)" fill="#00B95C"/></g><g filter="url(#agy-filter4)"><ellipse cx="18.1226" cy="67.414" rx="48.5679" ry="53.4688" transform="rotate(45.6065 18.1226 67.414)" fill="#00B95C"/></g><g filter="url(#agy-filter5)"><ellipse cx="121.837" cy="166.945" rx="46.6356" ry="44.9084" transform="rotate(76.9243 121.837 166.945)" fill="#3186FF"/></g><g filter="url(#agy-filter6)"><ellipse cx="53.9456" cy="56.8997" rx="53.9456" ry="56.8997" transform="matrix(-0.409539 0.912293 -0.912294 -0.409537 162.811 -25.895)" fill="#FBBC04"/></g><g filter="url(#agy-filter7)"><path d="M4.21557 239.063C-25.3231 227.467 25.1577 132.061 37.7105 100.085C50.2634 68.1097 84.3853 51.5888 113.924 63.1848C143.463 74.7809 178.474 138.65 165.921 170.626C153.368 202.601 33.7543 250.659 4.21557 239.063Z" fill="#3186FF"/></g><g filter="url(#agy-filter8)"><path d="M183.197 120.315C175.289 129.545 154.652 124.839 137.102 109.803C119.553 94.7668 111.738 75.0955 119.646 65.8656C127.554 56.6357 148.191 61.3423 165.74 76.3782C183.289 91.414 191.105 111.085 183.197 120.315Z" fill="#749BFF"/></g><g filter="url(#agy-filter9)"><ellipse cx="148.928" cy="36.7252" rx="71.1018" ry="44.199" transform="rotate(34.0763 148.928 36.7252)" fill="#FC413D"/></g><g filter="url(#agy-filter10)"><ellipse cx="37.848" cy="46.0346" rx="38.1008" ry="22.1575" transform="rotate(112.516 37.848 46.0346)" fill="#FFEE48"/></g></g><defs><filter id="agy-filter0" x="4.09591" y="-44.1761" width="111.037" height="98.4416" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6.25234"/></filter><filter id="agy-filter1" x="46.2974" y="-53.0009" width="217.731" height="215.86" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="30.2268"/></filter><filter id="agy-filter2" x="-100.018" y="-36.7558" width="229.238" height="204.397" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="25.6957"/></filter><filter id="agy-filter3" x="-100.018" y="-36.7558" width="229.238" height="204.397" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="25.6957"/></filter><filter id="agy-filter4" x="-84.3985" y="-35.003" width="205.042" height="204.834" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="25.6957"/></filter><filter id="agy-filter5" x="27.9915" y="71.5493" width="187.691" height="190.791" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="24.4184"/></filter><filter id="agy-filter6" x="-11.8808" y="-98.7085" width="201.38" height="197.45" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="22.1301"/></filter><filter id="agy-filter7" x="-44.4432" y="19.9522" width="252.513" height="260.404" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="19.7631"/></filter><filter id="agy-filter8" x="81.1915" y="25.7722" width="140.46" height="134.637" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="17.6843"/></filter><filter id="agy-filter9" x="55.1499" y="-47.2531" width="187.555" height="167.957" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="14.9365"/></filter><filter id="agy-filter10" x="-24.2633" y="-27.1515" width="124.223" height="146.372" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="18.4865"/></filter></defs></svg></span><span class="ig-n">Antigravity CLI</span></li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="next" aria-labelledby="next-h">
+  <div class="wrap">
+    <div class="ho" data-r>
+      <div class="ho-t">
+        <div>
+          <h2 class="h2" id="next-h">Friday, 4:52 PM. <span class="tt-m">Customers are being charged twice.</span></h2>
+          <p class="p">Follow one bug from support ticket to main, with every check Dokmio ran on the way.</p>
+        </div>
+        <div class="acts">
+          <a class="btn btn-p" href="product.html#walkthrough">Read the walkthrough<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-s" href="product.html#features">See every feature</a>
+        </div>
+      </div>
+      <div class="tl" aria-hidden="true">
+        <i class="tl-track"></i>
+        <span class="tl-end a">4:52 PM</span>
+        <div class="tl-m" style="--x:.154"><time>4:58</time><span>Agent says done</span><i></i></div>
+        <div class="tl-m" data-v="warn" style="--x:.308"><time>5:04</time><span>Dokmio catches it</span><i></i></div>
+        <div class="tl-m" data-v="ok" style="--x:.82"><time>5:24</time><span>Lands on main</span><i></i></div>
+        <span class="tl-end b">5:31 PM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="beta" aria-labelledby="beta-h">
+  <div class="wrap">
+    <div class="beta" data-r>
+      <div class="beta-t">
+        <h2 class="h2" id="beta-h">Request access</h2>
+        <p class="p">Dokmio is in private beta on Windows, macOS and Linux. Leave your email and we&rsquo;ll send an invite.</p>
+      </div>
+      <div class="beta-r">
+        <form class="beta-f" novalidate>
+          <label class="sr" for="beta-email">Email</label>
+          <input id="beta-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your email" required>
+          <input name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;opacity:0">
+          <button class="btn btn-p" type="submit">Request access</button>
+        </form>
+        <div class="beta-cf" data-sitekey="0x4AAAAAAGfLdkBIHorBBnmV"></div>
+        <p class="beta-ok" role="status"><svg aria-hidden="true"><use href="#i-tick"/></svg><span>Thanks. We&rsquo;ll email you when your invite is ready.</span></p>
+        <p class="small beta-priv"><a href="privacy.html">How we handle your email</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<dialog class="film" id="film" aria-label="Dokmio in 50 seconds">
+  <button class="film-x" type="button" aria-label="Close" data-film-close><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  <video class="film-v" src="/film/dokmio-film.mp4" width="1920" height="1080" preload="none" controls playsinline></video>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="index.html"><svg aria-hidden="true"><use href="#i-mark"/></svg>Dokmio</a>
+      <p>Runs your coding agents on your tasks and checks every change before it lands.</p>
+    </div>
+    <div class="foot-cols">
+      <div><h4>Product</h4><a href="product.html#walkthrough">Walkthrough</a><a href="product.html#features">Features</a><a href="product.html#security">Security</a><a href="product.html#details">Details</a><a href="product.html#faq">FAQ</a></div>
+      <div><h4>Beta</h4><a href="#beta">Request access</a></div>
+    </div>
+    <div class="foot-refs" id="sources">
+      <h4>Sources</h4>
+      <ol>
+        <li id="ref-1"><div><a href="https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/">Many SWE-bench-passing PRs would not be merged into main</a><span>METR, March 10, 2026</span></div></li>
+        <li id="ref-2"><div><a href="https://arxiv.org/abs/2510.20270">ImpossibleBench: measuring LLMs&rsquo; propensity of exploiting test cases</a><span>Zhong, Raghunathan and Carlini, October 2025</span></div></li>
+        <li id="ref-3"><div><a href="https://www.arxiv.org/abs/2404.13076">LLM evaluators recognize and favor their own generations</a><span>Panickssery, Bowman and Feng, NeurIPS 2024</span></div></li>
+        <li id="ref-4"><div><a href="https://opensource.googleblog.com/2026/10/introducing-elephant-goldfish-model-plugin.html">Introducing the Elephant-Goldfish Model plugin</a><span>Google Open Source Blog, October 22, 2026</span></div></li>
+        <li id="ref-5"><div><a href="https://arxiv.org/abs/2310.06770">SWE-bench: can language models resolve real-world GitHub issues?</a><span>Jimenez et al., ICLR 2024</span></div></li>
+        <li id="ref-6"><div><a href="https://research.google/pubs/practical-mutation-testing-at-scale-a-view-from-google/">Practical mutation testing at scale: a view from Google</a><span>Petrovi&#263; et al., IEEE TSE 2021</span></div></li>
+        <li id="ref-7"><div><a href="https://homes.cs.washington.edu/~rjust/publ/JustJIEHF2014b-abstract.html">Are mutants a valid substitute for real faults in software testing?</a><span>Just et al., FSE 2014</span></div></li>
+        <li id="ref-8"><div><a href="https://www.uber.com/blog/research/keeping-master-green-at-scale">Keeping master green at scale</a><span>Ananthanarayanan et al., Uber, EuroSys 2019</span></div></li>
+      </ol>
+    </div>
+    <div class="foot-base"><span>© 2026 Dokmio</span><span class="fm"><a href="privacy.html">Privacy</a></span></div>
+  </div>
+</footer>
+
+
+<script>
+{
+const D = window.Dokmio;
+if (D) D.ready(function () {
+  "use strict";
+  var $ = D.$, $$ = D.$$;
+
+  /* hero: plays the catch once, then rests on it */
+  (function hero() {
+    var W = $("#hero-ww");
+    if (!W) return;
+    function arrange(state, animate) {
+      var list = $(".ww-list", W);
+      if (!list) return;
+      var rr = $(".g-rr", list), gw = $(".g-w", list), r482 = $(".r482", list), r479 = $(".r479", list);
+      if (!rr || !gw || !r482 || !r479) return;
+      var count = $("em", gw);
+      function mutate() {
+        if (state === "review") { rr.classList.remove("gone"); list.insertBefore(gw, r479); if (count) count.textContent = "1"; }
+        else { rr.classList.add("gone"); list.insertBefore(gw, r482); if (count) count.textContent = "2"; }
+      }
+      if (!animate) { mutate(); return; }
+      var kids = Array.prototype.slice.call(list.children);
+      var before = kids.map(function (k) { return k.classList.contains("gone") ? null : k.offsetTop; });
+      mutate();
+      kids.forEach(function (k, i) {
+        if (k.classList.contains("gone")) return;
+        if (before[i] === null) { k.classList.add("is-off"); requestAnimationFrame(function () { requestAnimationFrame(function () { k.classList.remove("is-off"); }); }); return; }
+        var dy = before[i] - k.offsetTop;
+        if (!dy) return;
+        k.style.transition = "none";
+        k.style.transform = "translateY(" + dy + "px)";
+      });
+      void list.offsetWidth;
+      kids.forEach(function (k) { if (!k.style.transform) return; k.style.transition = "transform 560ms cubic-bezier(.22,1,.36,1)"; k.style.transform = ""; });
+      setTimeout(function () { kids.forEach(function (k) { k.style.transition = ""; }); }, 700);
+    }
+
+    /* the window opens outward from the agent's claim */
+    var hx = (function () {
+      var F = $(".ww-frame", W), S = $(".ww-stage", W), M = $(".msg-a", W), SH = $(".hx-sh", W);
+      var K0 = 1.32, EASE = "cubic-bezier(.76,0,.2,1)", DUR = 1500, timer = 0;
+      function radius() { return parseFloat(getComputedStyle(SH).borderTopLeftRadius) || 0; }
+      function still(on) {
+        var v = on ? "none" : "";
+        F.style.transition = v; S.style.transition = v; SH.style.transition = v;
+      }
+      function clear() {
+        clearTimeout(timer);
+        still(true);
+        F.style.clipPath = ""; S.style.translate = ""; S.style.scale = "";
+        SH.style.inset = ""; SH.style.borderRadius = ""; SH.style.opacity = "";
+        W.classList.remove("hx-core");
+        void F.offsetWidth; still(false);
+      }
+      function arm() {
+        if (!F || !S || !M || !SH) return;
+        clear(); still(true);
+        var fr = F.getBoundingClientRect(), mr = M.getBoundingClientRect();
+        if (!fr.width || !mr.width) { W.classList.add("hx-ready"); return; }
+        var px = 18, py = 14;
+        /* scale the claim up, but never past the window's edges */
+        var K = Math.max(1, Math.min(K0, (fr.width - 24 - px * 2) / mr.width));
+        var cx = mr.left - fr.left + mr.width / 2, cy = mr.top - fr.top + mr.height / 2;
+        var w = Math.min(mr.width * K + px * 2, fr.width - 24), h = mr.height * K + py * 2;
+        /* the claim starts in the middle of the part of the window that is on screen */
+        var vt = Math.max(0, -fr.top), vb = Math.min(fr.height, (window.innerHeight || fr.height) - fr.top);
+        var tx = fr.width / 2, ty = vb - vt > h + 48 ? (vt + vb) / 2 : fr.height / 2;
+        ty = Math.min(Math.max(ty, h / 2 + 12), fr.height - h / 2 - 12);
+        var top = Math.max(0, ty - h / 2 + 4), left = Math.max(0, tx - w / 2);
+        var right = Math.max(0, fr.width - (tx + w / 2)), bottom = Math.max(0, fr.height - (ty + h / 2) + 4);
+        S.style.translate = (tx - K * cx).toFixed(2) + "px " + (ty - K * cy).toFixed(2) + "px";
+        S.style.scale = String(K);
+        F.style.clipPath = "inset(" + top + "px " + right + "px " + bottom + "px " + left + "px round 14px)";
+        SH.style.inset = top + "px " + right + "px " + bottom + "px " + left + "px";
+        SH.style.borderRadius = "14px";
+        SH.style.opacity = ".55";
+        W.classList.add("hx-core", "hx-ready");
+        void F.offsetWidth; still(false);
+      }
+      function open() {
+        if (!W.classList.contains("hx-core")) return;
+        var r = radius(), tr = DUR + "ms " + EASE;
+        F.style.transition = "clip-path " + tr;
+        S.style.transition = "translate " + tr + ", scale " + tr;
+        SH.style.transition = "inset " + tr + ", border-radius " + tr + ", opacity " + tr;
+        F.style.clipPath = "inset(0px round " + r + "px)";
+        S.style.translate = "0px 0px"; S.style.scale = "1";
+        SH.style.inset = "0px"; SH.style.borderRadius = r + "px"; SH.style.opacity = "1";
+        W.classList.remove("hx-core");
+        timer = setTimeout(clear, DUR + 80);
+      }
+      return { arm: arm, open: open, clear: clear };
+    })();
+    /* phones show the main pane alone: the receipt is laid out from the start, waiting, so the pane never sits half empty */
+    var phone = window.matchMedia && window.matchMedia("(max-width: 639px)").matches;
+    var phoneReset = phone ? [
+      ["show", ".ww-lab-r"], ["show", ".ww-proofs"], ["show", ".ww-proof"], ["set", ".ww-proof", "data-v", "wait"],
+      ["text", ".ww-proof .ww-pv", "Waiting"], ["show", ".left-w"], ["show", ".ww-dec"], ["cls", ".ww-dec", "is-wait", true]
+    ] : [];
+    var tl = D.timeline(W, {
+      onStart: function () { hx.arm(); },
+      onEnd: function () { hx.clear(); },
+      reset: [
+        ["fn", function () { arrange("working", false); }],
+        ["text", ".v-inbox", "1"], ["text", ".ww-wait b", "1"], ["text", ".cap-run", "2/2"], ["text", ".cap-rev", "0/3"],
+        ["set", ".r482 .dot", "data-s", "working"], ["text", ".r482 .rs", "Writing the fix"], ["text", ".t1", "Overview"],
+        ["set", ".cr1 .cg", "data-v", ""], ["set", ".cr2 .cg", "data-v", ""], ["set", ".cr3 .cg", "data-v", ""], ["text", ".crit-n", "Not checked yet"],
+        ["cls", ".la2", "hl", false], ["hide", ".note-a"],
+        ["set", ".st-build", "data-st", "now"], ["set", ".st-checks", "data-st", ""], ["set", ".st-qa", "data-st", ""], ["set", ".st-review", "data-st", ""],
+        ["hide", ".ww-lab-r"], ["hide", ".ww-proofs"], ["hide", ".ww-proof"], ["set", ".ww-proof", "data-v", "run"],
+        ["text", ".p-checks .ww-pv", "Running 212 tests"],
+        ["text", ".p-proof .ww-pv", "Rerunning with the fix removed"], ["text", ".p-proof .ww-ps", "New tests kept"],
+        ["text", ".p-qa .ww-pv", "Reading the change"],
+        ["hide", ".left-a"], ["hide", ".ww-dec"]
+      ].concat(phoneReset),
+      steps: [
+        [900, ["fn", function () { hx.open(); }]],
+        [2700, ["set", ".st-build", "data-st", "done"], ["set", ".st-checks", "data-st", "now"], ["text", ".r482 .rs", "Running your checks"],
+          ["show", ".ww-lab-r"], ["show", ".ww-proofs"], ["show", ".p-checks"], ["set", ".p-checks", "data-v", "run"], ["text", ".p-checks .ww-pv", "Running 212 tests"], ["run", ".p-checks .ww-prog", 900]],
+        [3700, ["restore", ".p-checks .ww-pv"], ["set", ".p-checks", "data-v", "ok"], ["set", ".cr3 .cg", "data-v", "ok"], ["text", ".crit-n", "1 of 3 met"]],
+        [4400, ["show", ".p-proof"], ["set", ".p-proof", "data-v", "run"], ["text", ".p-proof .ww-pv", "Rerunning with the fix removed"], ["run", ".p-proof .ww-prog", 1500]],
+        [6000, ["restore", ".p-proof .ww-pv"], ["restore", ".p-proof .ww-ps"], ["set", ".p-proof", "data-v", "warn"], ["set", ".cr1 .cg", "data-v", "warn"]],
+        [6900, ["set", ".st-checks", "data-st", "done"], ["set", ".st-qa", "data-st", "now"], ["text", ".r482 .rs", "Checking with GPT-6.2 Codex"], ["show", ".p-qa"], ["set", ".p-qa", "data-v", "run"], ["text", ".p-qa .ww-pv", "Reading the change"], ["run", ".p-qa .ww-prog", 1400]],
+        [7800, ["cls", ".la2", "hl", true], ["show", ".note-a"]],
+        [8500, ["restore", ".p-qa .ww-pv"], ["set", ".p-qa", "data-v", "warn"], ["set", ".cr2 .cg", "data-v", "warn"]],
+        [9400, ["set", ".st-qa", "data-st", "done"], ["set", ".st-review", "data-st", "done"], ["restore", ".t1"],
+          ["set", ".r482 .dot", "data-s", "review"], ["restore", ".r482 .rs"], ["fn", function () { arrange("review", true); }],
+          ["restore", ".v-inbox"], ["restore", ".ww-wait b"], ["restore", ".cap-run"], ["restore", ".cap-rev"], ["restore", ".crit-n"],
+          ["hide", ".left-w"], ["show", ".left-a"], ["show", ".ww-dec"], ["cls", ".ww-dec", "is-wait", false]]
+      ]
+    });
+    W.__tl = tl;
+    if (tl && D.motion()) { hx.arm(); D.onView(W, function () { tl.play(); }, { threshold: 0.12 }); }
+    else { W.classList.add("hx-ready"); if (tl) tl.finish(); }
+    /* reduced motion switched on mid-play: show the window whole */
+    if (window.matchMedia) {
+      var rq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var onRq = function () { if (rq.matches) { hx.clear(); W.classList.add("hx-ready"); } };
+      if (rq.addEventListener) rq.addEventListener("change", onRq); else if (rq.addListener) rq.addListener(onRq);
+    }
+  })();
+
+  /* checks diagram: draw once when it comes into view */
+  (function () {
+    var g = $(".gd");
+    if (!g) return;
+    D.onView(g, function () { g.classList.add("in"); }, { threshold: 0.35 });
+  })();
+});
+}
+</script>
+<script>
+(function () {
+  var B = document.querySelector(".beta"); if (!B) return;
+  var f = B.querySelector(".beta-f"), i = B.querySelector("#beta-email"), btn = f.querySelector("button");
+  var box = B.querySelector(".beta-cf"), widget = null;
+  function fail(msg) { i.setCustomValidity(msg); i.focus(); if (f.reportValidity) f.reportValidity(); }
+  function done() { btn.disabled = false; if (widget !== null) window.turnstile.reset(widget); }
+  function send(token) {
+    fetch("/api/beta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: i.value, website: f.elements.website.value, token: token })
+    }).then(function (r) {
+      if (r.status === 204) { B.classList.add("sent"); return; }
+      fail(r.status === 400 ? "Enter a valid email address."
+        : r.status === 403 ? "Couldn\u2019t confirm you\u2019re a person. Try again."
+        : r.status === 429 ? "Too many requests from your network. Wait a minute and try again."
+        : "Couldn\u2019t send your request. Try again in a moment.");
+    }, function () {
+      fail("Couldn\u2019t send your request. Check your connection and try again.");
+    }).then(done);
+  }
+  window.onBetaTurnstile = function () {
+    widget = window.turnstile.render(box, {
+      sitekey: box.dataset.sitekey,
+      action: "beta",
+      appearance: "interaction-only",
+      execution: "execute",
+      callback: send,
+      "error-callback": function () {
+        fail("Couldn\u2019t check that you\u2019re a person. Reload the page and try again.");
+        done();
+        return true;
+      },
+      "timeout-callback": function () { fail("The check timed out. Try again."); done(); }
+    });
+  };
+  i.addEventListener("input", function () { i.setCustomValidity(""); });
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    i.setCustomValidity("");
+    if (!i.value || !i.checkValidity()) { i.focus(); if (f.reportValidity) f.reportValidity(); return; }
+    if (widget === null) {
+      fail("The spam check hasn\u2019t loaded. Allow challenges.cloudflare.com, then reload the page.");
+      return;
+    }
+    btn.disabled = true;
+    window.turnstile.execute(widget);
+  });
+})();
+</script>
+
+<script id="k-js">
+(function(){
+  var ua=navigator.userAgentData, chromium=!!(ua&&ua.brands&&ua.brands.some(function(b){return /Chromium/.test(b.brand)}));
+  if(chromium) document.documentElement.classList.add('lens');
+  var glass='.card,.tile,.vp,.ho,.dt,.faq-l,#beta .wrap>.beta';
+  addEventListener('pointermove',function(e){
+    var g=e.target.closest&&e.target.closest(glass); if(!g) return;
+    var r=g.getBoundingClientRect(); g.style.setProperty('--mx',(e.clientX-r.left)+'px'); g.style.setProperty('--my',(e.clientY-r.top)+'px');
+  },{passive:true});
+  function thumb(){
+    var l=document.querySelector('.nav-links'); if(!l) return;
+    var t=document.createElement('span'); t.className='k-th'; t.setAttribute('aria-hidden','true'); l.prepend(t);
+    var cur=l.querySelector('a[aria-current="page"]');
+    function to(a){ if(!a){l.classList.remove('has');return}
+      t.style.width=a.offsetWidth+'px'; t.style.transform='translateX('+a.offsetLeft+'px)'; l.classList.add('has'); }
+    to(cur);
+    l.addEventListener('pointerover',function(e){var a=e.target.closest('a'); if(a) to(a)});
+    l.addEventListener('pointerleave',function(){to(cur)});
+    addEventListener('resize',function(){to(cur)});
+    document.fonts&&document.fonts.ready.then(function(){to(cur)});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',thumb); else thumb();
+})();
+</script>
+
+</body>
+</html>
