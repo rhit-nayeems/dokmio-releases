@@ -1139,6 +1139,18 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 #next+#beta .wrap>.beta{padding:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px)}
 /* Receipt rows: label and value sit on one line even when the value starts with an icon. */
 .rcpt-row{align-items:center}
+.pl-cap{font:400 13px/1.5 var(--sans)}
+@media (max-width:1023px){#receipt .rcpt{max-width:none}}
+@media (max-width:899px){.cmp5 .cx>[role="rowheader"]{font-size:15.5px}.cmp5 .cx>[data-c]{font-size:14px}}
+@media (min-width:700px) and (max-width:899px){.cmp5 .cx{grid-column:1/-1}}
+/* tablets: the vertical timeline sits beside the walkthrough text, not under it */
+@media (min-width:700px) and (max-width:959px){
+  .ho{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center}
+  .ho-t{padding-bottom:clamp(28px,4.4vw,64px)}
+  .tl{margin:clamp(28px,4.4vw,64px) clamp(24px,4.4vw,64px) clamp(28px,4.4vw,64px) 0;padding-bottom:0}
+  .tl-track{bottom:10px}
+}
+.pl-cap code{font:500 12.5px/1 var(--mono);color:var(--ink-2,var(--ink))}
 </style>
 <link rel="stylesheet" href="look.css">
 </head>
