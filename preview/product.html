@@ -1582,7 +1582,6 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 }
 .pb-c{padding:clamp(20px,2vw,26px);gap:10px}
 .pb-x .pb-t{font-size:15.5px}
-.cv{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)}
 .cv-c{padding:16px 18px 18px}
 .cv-l li{font-size:14.5px}
 .sset-l li{min-height:44px}
@@ -1593,10 +1592,11 @@ html.js.mo [data-r]:not(.in){opacity:0;transform:translateY(22px)}
 .cmt .roles>div+div{border-left:0;border-top:1px solid var(--w-line)}
 .cmt .roles .k{margin:0}
 .rcpt-t{font-size:clamp(18px,.5vw + 14px,20px)}
-.vp>div{padding:clamp(20px,2.2vw,28px);column-gap:14px}
-.vp .ic{width:32px;height:32px;border-radius:9px}
-.vp>div{grid-template-columns:32px minmax(0,1fr)}
-.vp h3{margin:5px 0 6px;font-size:16px}
+@media (min-width:900px){
+  .vp>div{grid-template-columns:32px minmax(0,1fr);column-gap:14px;padding:clamp(20px,2.2vw,28px)}
+  .vp .ic{width:32px;height:32px;border-radius:9px}
+  .vp h3{margin:5px 0 6px;font-size:16px}
+}
 .vp p{font-size:14.5px}
 </style>
 <link rel="stylesheet" href="look.css">
