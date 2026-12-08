@@ -856,6 +856,10 @@ html.lens .btn-p{-webkit-backdrop-filter:url(#k-lens) blur(10px) saturate(1.8);b
   .ig-l.ig-3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ig-l{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Three Coming soon names wrap on a narrow phone, so they take two columns like the cards above. */
+@media (max-width:639px){
+  .ig-l.ig-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:479px){
   .ig-p{padding:20px 16px 16px}
   .ig-l{gap:8px}
