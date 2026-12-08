@@ -7,7 +7,7 @@
   function mq(q) { try { return window.matchMedia(q); } catch (e) { return { matches: false }; } }
   function onMq(m, f) { if (!m) return; if (m.addEventListener) m.addEventListener("change", f); else if (m.addListener) m.addListener(f); }
   var rmq = mq("(prefers-reduced-motion: reduce)");
-  if (!rmq.matches) d.classList.add("mo");
+  if (!rmq.matches && location.search.indexOf("still") < 0) d.classList.add("mo");
 
   var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
   function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
